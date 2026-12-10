@@ -458,7 +458,7 @@ body.edit #editTip{display:block}
 
 /* 휴대폰 세로: 전체 슬라이드 스크롤 보기 */
 #mhint{display:none;position:sticky;top:0;z-index:40;padding:10px 14px;background:rgba(16,18,23,.94);color:#d7d9dd;font-size:13px;font-weight:700;text-align:center;border-bottom:1px solid var(--line)}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body,body *{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !important}
 html.mobile,body.mobile{overflow:visible !important;overflow-y:auto !important;height:auto !important;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 body.mobile #mhint{display:block}
 body.mobile #viewport{position:static;overflow:visible}
@@ -471,6 +471,24 @@ body.mobile #ctl,body.mobile #bar{display:none}
 @media (max-height:520px),(max-width:900px){#ctl{bottom:6px;padding:3px;gap:2px;opacity:.3}#ctl button{padding:4px 8px;font-size:11px}#ctl .pg{font-size:10px;min-width:40px;padding:0 4px}}
 
 /* v4 */
+.tk{grid-template-columns:520px 1fr !important}
+.tkl{gap:9px !important}
+.tkl>button{padding:11px 18px !important}
+.tkl>button small{font-size:15px !important}
+.tkg{border-radius:18px;padding:12px 14px 12px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);opacity:.62;transition:opacity .25s,background .25s}
+.tkg.on{opacity:1;background:rgba(111,149,240,.10);box-shadow:inset 0 0 0 2px var(--L)}
+.tkgh{display:flex;gap:16px;align-items:flex-start;padding:2px 4px 8px}
+.tkgh i{font-style:normal;flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.08)}
+.tkgh b{display:block;font-size:24px;font-weight:900;margin-bottom:2px}
+.tkgh small{font-size:14px;color:var(--muted);line-height:1.4}
+.tksub{display:flex;flex-direction:column;gap:4px}
+.tksub button{display:grid !important;grid-template-columns:34px 190px 1fr;align-items:center;gap:6px;padding:6px 10px !important;border-radius:10px !important;background:transparent !important;box-shadow:none !important;opacity:.7 !important;text-align:left;border:0;color:inherit}
+.tksub button em{font-style:normal;font-weight:900;color:var(--L);font-size:17px}
+.tksub button b{font-size:18px !important;margin:0 !important;font-weight:800}
+.tksub button small{font-size:14px !important;color:var(--muted)}
+.tksub button.on{opacity:1 !important;background:rgba(111,149,240,.22) !important}
+.tksub button.on b{color:#fff}
+
 .pts{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .pts li{font-size:25px;line-height:1.45;color:#d7d9dd;padding-left:22px;position:relative}
 .pts li::before{content:"";position:absolute;left:4px;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--leaf)}
@@ -756,14 +774,14 @@ i.soon{font-style:normal;color:var(--E);font-weight:800}
 <section class="slide " id="s23" data-title="길라잡이 사이트" data-noclick data-tabs="tk"><p class="kick" data-s="1"><em>PART 4</em>TOOLKIT</p><h2 class="tt" data-s="1" data-e="t23">길라잡이 사이트 한 바퀴</h2>
   <div class="tk">
     <div class="tkl" data-s="2">
-      <button data-k="ch3" class="on"><i>📖</i><span><b>길라잡이</b><small>장별 원고 · 주도성 · 교육과정</small></span></button>
+      <div class="tkg on" id="tkGuide"><div class="tkgh"><i>📖</i><span><b>길라잡이</b><small>장별 원고 · Ⅵ 사례 → 운영 사례 · Ⅷ·Ⅸ → 생기부·Q&amp;A</small></span></div><div class="tksub"><button data-k="ch1" class="on"><em>Ⅰ</em><b>분과 활동 개요</b><small>목적 · 필요성 · LEAD 비전</small></button><button data-k="ch2"><em>Ⅱ</em><b>용어 해설</b><small>공식 용어 · 출처 표시 · 검색</small></button><button data-k="ch3"><em>Ⅲ</em><b>학생주도성 이해</b><small>참여 vs 주도 · 3단계 · 교사 역할</small></button><button data-k="ch4"><em>Ⅳ</em><b>2022 개정 교육과정</b><small>교과 · 창체 · 학교자율시간</small></button><button data-k="ch5"><em>Ⅴ</em><b>연간 운영 흐름도</b><small>영역별 월별 일정 · 1월 편성</small></button><button data-k="ch7"><em>Ⅶ</em><b>수업·활동 설계</b><small>설계 원리 5 · 흐름도 양식</small></button></div></div>
       <button data-k="cases"><i>🗂️</i><span><b>운영 사례</b><small>학교급 × 영역 · 계획서 다운로드</small></span></button>
       <button data-k="forms"><i>📄</i><span><b>서식 모음</b><small>○○학교 양식(hwpx) · 템플릿</small></span></button>
       <button data-k="guide"><i>🧾</i><span><b>생기부·Q&amp;A</b><small>창체 구조 · 입력 주체 · 글자 수</small></span></button>
       <button data-k="ask"><i>💬</i><span><b>교육과정 도우미</b><small>원고·사례 범위 답변 · 근거 장 표시</small></span></button>
       <p class="tkh">‘다음’ → 탭 순서대로 이동</p>
     </div>
-    <div class="site" data-s="2" id="tkSite" data-hash="ch3"><div class="bar"><b></b><b></b><b></b><span class="url" id="tkUrl">LEAD 길라잡이 › 길라잡이</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab id="tkTab"><i>↗</i>새 탭</button></div><div class="win"><img id="tkImg" src="present/ch3.jpg" alt="길라잡이 화면"><iframe title="LEAD 길라잡이" loading="lazy"></iframe></div></div>
+    <div class="site" data-s="2" id="tkSite" data-hash="ch1"><div class="bar"><b></b><b></b><b></b><span class="url" id="tkUrl">LEAD 길라잡이 › Ⅰ 분과 활동 개요</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab id="tkTab"><i>↗</i>새 탭</button></div><div class="win"><img id="tkImg" src="present/ch1.jpg" alt="길라잡이 화면"><iframe title="LEAD 길라잡이" loading="lazy"></iframe></div></div>
   </div>
 </section>
 <section class="slide " id="s24" data-title="운영 성과"><p class="kick" data-s="1">RESULTS</p><h2 class="tt" data-s="1" data-e="t24">운영 성과</h2><div class="rs"><div data-s="2"><i>🧭</i><b>교육과정 연계</b><span class="rsd"><em>행사 중심 → 교육과정 안 운영 기준 마련</em><span class="kws"><span class="kw ">편성 경로 · 절차</span><span class="kw ">창체 · 학교자율시간 · 교과</span><span class="kw ">행사 → 교육과정 안</span></span></span></div><div data-s="3"><i>🙋</i><b>학생주도성</b><span class="rsd"><em>교사가 자기 활동의 주도성 점검</em><span class="kws"><span class="kw ">참여·주도 기준</span><span class="kw ">3단계 모델</span><span class="kw ">교사 역할</span></span></span></div><div data-s="4"><i>🛠️</i><b>현장 적용성</b><span class="rsd"><em>계획서를 고쳐 바로 내부결재</em><span class="kws"><span class="kw ">초·중·고 같은 양식</span><span class="kw ">○○학교 서식</span><span class="kw ">바로 내부결재</span></span></span></div><div data-s="5"><i>🌐</i><b>공유·확산</b><span class="rsd"><em>다른 학교와 계속 나누는 기반</em><span class="kws"><span class="kw ">웹 길라잡이</span><span class="kw ">서식 다운로드</span><span class="kw ">대표강의</span></span></span></div></div></section>
@@ -815,7 +833,7 @@ function go(i,s){
   step=(s==null?1:s);paint();
   try{history.replaceState(null,"","#"+(cur+1))}catch(e){}
 }
-var TKORDER=["ch3","cases","forms","guide","ask"];
+var TKORDER=["ch1","ch2","ch3","ch4","ch5","ch7","cases","forms","guide","ask"];
 function tkIdx(){return TKORDER.indexOf($("#tkSite").dataset.hash)}
 function next(){ if(step<maxStep(cur)){step++;paint();return}
   if(slides[cur].dataset.tabs==="tk"){var i=tkIdx(); if(i<TKORDER.length-1){tk(TKORDER[i+1]);return}}
@@ -851,10 +869,10 @@ $$("[data-tab]").forEach(function(b){b.addEventListener("click",function(e){
 $("#openSite").addEventListener("click",function(){openTab("team")});
 
 /* 15 도구 탭 */
-var TK={ch3:["길라잡이","present/ch3.jpg"],cases:["운영 사례","present/cases.jpg"],forms:["서식 모음","present/forms.jpg"],guide:["생기부·Q&A","present/guide.jpg"],ask:["교육과정 도우미","present/ask.jpg"]};
+var TK={ch1:["Ⅰ 분과 활동 개요","present/ch1.jpg"],ch2:["Ⅱ 용어 해설","present/ch2.jpg"],ch3:["Ⅲ 학생주도성 이해","present/ch3.jpg"],ch4:["Ⅳ 2022 개정교육과정 이해","present/ch4.jpg"],ch5:["Ⅴ 연간 운영 흐름도","present/ch5.jpg"],ch7:["Ⅶ 수업·활동 설계 가이드","present/ch7.jpg"],cases:["운영 사례","present/cases.jpg"],forms:["서식 모음","present/forms.jpg"],guide:["생기부·Q&A","present/guide.jpg"],ask:["교육과정 도우미","present/ask.jpg"]};
 function tk(k){
   var box=$("#tkSite"); box.dataset.hash=k;
-  $$(".tkl button").forEach(function(b){b.classList.toggle("on",b.dataset.k===k)});
+  $$(".tkl button").forEach(function(b){b.classList.toggle("on",b.dataset.k===k)}); var g=$("#tkGuide"); if(g) g.classList.toggle("on",/^ch/.test(k));
   $("#tkImg").src=TK[k][1]; $("#tkUrl").textContent="LEAD 길라잡이 › "+TK[k][0];
   if(box.classList.contains("live")){$("iframe",box).src=BASE+"?t="+Date.now()+"#"+k}
 }
