@@ -455,10 +455,49 @@ body.edit #editTip{display:block}
 .wc{min-height:620px}.wc b{font-size:56px}
 .vs>div{padding:40px 34px}
 .fg{gap:24px}.fc{padding:30px 28px;gap:16px}.fc b{font-size:28px}
+
+/* 휴대폰 세로: 전체 슬라이드 스크롤 보기 */
+#mhint{display:none;position:sticky;top:0;z-index:40;padding:10px 14px;background:rgba(16,18,23,.94);color:#d7d9dd;font-size:13px;font-weight:700;text-align:center;border-bottom:1px solid var(--line)}
+body.mobile{overflow:auto;height:auto}
+body.mobile #mhint{display:block}
+body.mobile #viewport{position:static;overflow:visible}
+body.mobile #stage{position:static;transform:none !important;height:auto;zoom:var(--z,0.2)}
+body.mobile .slide{position:relative;inset:auto;height:1080px;opacity:1;visibility:visible;margin:0 0 24px;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
+body.mobile [data-s]{opacity:1;transform:none}
+body.mobile #ctl,body.mobile #bar{display:none}
+
+#ctl button,#ctl .pg{white-space:nowrap}
+@media (max-height:520px),(max-width:900px){#ctl{bottom:6px;padding:3px;gap:2px;opacity:.3}#ctl button{padding:4px 8px;font-size:11px}#ctl .pg{font-size:10px;min-width:40px;padding:0 4px}}
+
+/* v4 */
+.pts{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.pts li{font-size:25px;line-height:1.45;color:#d7d9dd;padding-left:22px;position:relative}
+.pts li::before{content:"";position:absolute;left:4px;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--leaf)}
+.q .pts li{font-size:26px}
+.dd{margin:8px 0 6px;font-size:25px;color:#d7d9dd;line-height:1.45}
+.rsd{display:flex;flex-direction:column;gap:10px}.rsd em{font-style:normal;font-size:26px;color:#e3e5e8;font-weight:700}
+.rs>div{grid-template-columns:96px 280px 1fr}
+.case3 .flowk>div{grid-template-columns:86px 1fr}
+.case3 .flowk span{font-size:18px;line-height:1.45;color:#d7d9dd}
+.case3 h4 .nx{font-size:14px;color:var(--muted);font-weight:700;margin-left:8px;letter-spacing:0}
+.case3 .dlb{font-size:17px;padding:9px 12px}
+i.soon{font-style:normal;color:var(--E);font-weight:800}
+.mx td span:has(i.soon){background:rgba(242,162,74,.1);box-shadow:inset 0 0 0 1px rgba(242,162,74,.4)}
+.kickflow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 0}
+.kickflow span{font-size:24px;font-weight:800;padding:10px 20px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line)}
+.kickflow span.hl{background:var(--leaf);color:#0b0d10}
+.kickflow i{font-style:normal;color:var(--leaf);font-size:26px}
+.kickflow small{width:100%;font-size:20px;color:var(--muted);margin-top:4px}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:28px}
+.tc{display:flex;flex-direction:column;gap:12px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:22px 22px}
+.tc .top{display:flex;gap:8px}.tc .top .tag{font-size:15px}
+.tc b{font-size:25px;font-weight:900}
+.tc .dlb{font-size:17px;padding:11px 14px}
 </style>
 </head>
 <body>
 <div id="bar"></div>
+<div id="mhint">세로 화면: 전체 슬라이드 보기 · 가로로 돌리면 발표 모드</div>
 <div id="editTip">편집 모드 · 글자를 눌러 고치세요 (끝나면 E 또는 ✎ 버튼)</div>
 <div id="viewport"><div id="stage">
 <section class="slide " id="s1" data-title="표지">
@@ -502,16 +541,16 @@ body.edit #editTip{display:block}
 </section>
 <section class="slide " id="s3" data-title="정책 배경"><p class="kick" data-s="1">WHY NOW</p><h2 class="tt" data-s="1" data-e="t3">정책 배경</h2>
   <div class="why3">
-    <div class="wc" data-s="2"><span class="src2">2022 개정 교육과정</span><b>학습자 주도성</b><div class="kws"><span class="kw ">Student Agency</span><span class="kw ">안전·건강 교육</span><span class="kw ">범교과 학습 주제</span></div></div>
-    <div class="wc" data-s="3"><span class="src2">경기도교육청 영양·식생활교육 계획</span><b>학생주도 · 실천</b><div class="kws"><span class="kw ">학생자치 연계</span><span class="kw ">급식 운영 참여</span><span class="kw ">실천 중심</span></div></div>
-    <div class="wc" data-s="4"><span class="src2">「학교급식법」 제13조</span><b>식생활 교육·지도</b><div class="kws"><span class="kw ">식습관</span><span class="kw ">식량 생산·소비</span><span class="kw ">전통 식문화</span><span class="kw ">계획서 ‘관련’ 근거</span></div></div>
+    <div class="wc" data-s="2"><span class="src2">2022 개정 교육과정</span><b>학습자 주도성</b><ul class="pts"><li>삶과 학습을 스스로 이끄는 힘 강조</li><li>영양·식생활 = ‘안전·건강 교육’ 세부 주제</li></ul><div class="kws"><span class="kw ">Student Agency</span><span class="kw ">범교과 학습 주제</span></div></div>
+    <div class="wc" data-s="3"><span class="src2">경기도교육청 영양·식생활교육 계획</span><b>학생주도 · 실천</b><ul class="pts"><li>학생주도 실천 중심 영양·식생활 교육</li><li>학생자치 연계 학교급식 운영 참여 활성화</li></ul><div class="kws"><span class="kw ">자율·선택급식</span><span class="kw ">음식물쓰레기 줄이기</span></div></div>
+    <div class="wc" data-s="4"><span class="src2">「학교급식법」 제13조</span><b>식생활 교육·지도</b><ul class="pts"><li>올바른 식습관 · 식량 생산·소비 이해 · 전통 식문화</li><li>학교의 장 → 학생 교육·지도, 보호자 정보 제공</li></ul><div class="kws"><span class="kw ">계획서 ‘관련’ 근거</span></div></div>
   </div>
 </section>
 <section class="slide " id="s4" data-title="현장의 고민"><p class="kick" data-s="1">REAL QUESTIONS</p><h2 class="tt" data-s="1" data-e="t4">현장의 고민</h2>
   <div class="qs">
-    <div class="q" data-s="2"><i>Q1</i><q>참여 vs 주도?</q><small>경계 모호</small></div>
-    <div class="q" data-s="3"><i>Q2</i><q>어디에 편성?</q><small>교과 · 창체 · 학교자율시간</small></div>
-    <div class="q" data-s="4"><i>Q3</i><q>계획서 · 사례?</q><small>절차 · 서식 · 실제 사례 부재</small></div>
+    <div class="q" data-s="2"><i>Q1</i><q>참여 vs 주도?</q><ul class="pts"><li>학생이 참여만 해도 ‘학생주도’로 보는 혼선</li><li>기획·실행 주체 기준 부재</li></ul></div>
+    <div class="q" data-s="3"><i>Q2</i><q>어디에 편성?</q><ul class="pts"><li>교과 · 창체 · 학교자율시간 선택 기준 모호</li><li>영역마다 결재선·예산·생기부 상이</li></ul></div>
+    <div class="q" data-s="4"><i>Q3</i><q>계획서 · 사례?</q><ul class="pts"><li>운영 절차·실제 사례 정리 매뉴얼 부재</li><li>계획서를 처음부터 작성하는 부담</li></ul></div>
   </div>
   <div class="conc" data-s="5"><b>결과</b><span>교육과정 밖 <strong style="color:#fff">일회성 행사</strong> → LEAD 길라잡이로 해결</span></div>
 </section>
@@ -524,6 +563,7 @@ body.edit #editTip{display:block}
         <div><b style="color:var(--A)">A</b><span>Acting</span><small>실천하고</small></div>
         <div><b style="color:var(--D)">D</b><span>Developing</span><small>성장</small></div>
       </div>
+      <p class="vline">학생이 주도하고 교사가 안내하는<br>영양·식생활 교육 실천 프로젝트</p>
     </div>
     <div data-s="3">
       <table class="cmp">
@@ -536,7 +576,7 @@ body.edit #editTip{display:block}
     </div>
   </div>
 </section>
-<section class="slide " id="s6" data-title="운영 방향"><p class="kick" data-s="1">DIRECTIONS</p><h2 class="tt" data-s="1" data-e="t6">네 가지 운영 방향</h2><div class="dirs"><div class="dir" data-s="2"><i style="color:var(--L)">01</i><div><b>교육과정</b><div class="kws"><span class="kw ">창체 3개 영역</span><span class="kw ">학교자율시간</span><span class="kw ">교과 연계</span><span class="kw ">편성 절차</span></div></div></div><div class="dir" data-s="2"><i style="color:var(--E)">02</i><div><b>학생주도</b><div class="kws"><span class="kw ">주도성 3단계</span><span class="kw ">교사 역할</span><span class="kw ">기획·실행·성찰</span></div></div></div><div class="dir" data-s="3"><i style="color:var(--A)">03</i><div><b>사례·서식</b><div class="kws"><span class="kw ">초·중·고 실제 사례</span><span class="kw ">같은 양식</span><span class="kw ">○○학교 서식(hwpx)</span></div></div></div><div class="dir" data-s="3"><i style="color:var(--D)">04</i><div><b>공유·확산</b><div class="kws"><span class="kw ">웹 길라잡이</span><span class="kw ">서식 다운로드</span><span class="kw ">교육과정 도우미</span></div></div></div></div></section>
+<section class="slide " id="s6" data-title="운영 방향"><p class="kick" data-s="1">DIRECTIONS</p><h2 class="tt" data-s="1" data-e="t6">네 가지 운영 방향</h2><div class="dirs"><div class="dir" data-s="2"><i style="color:var(--L)">01</i><div><b>교육과정</b><p class="dd">영역별 편성 경로와 절차 안내</p><div class="kws"><span class="kw ">창체 3개 영역</span><span class="kw ">학교자율시간</span><span class="kw ">교과 연계</span><span class="kw ">편성 절차</span></div></div></div><div class="dir" data-s="2"><i style="color:var(--E)">02</i><div><b>학생주도</b><p class="dd">학생이 문제를 찾고 기획·실행·성찰하는 운영</p><div class="kws"><span class="kw ">주도성 3단계</span><span class="kw ">교사 역할</span><span class="kw ">기획·실행·성찰</span></div></div></div><div class="dir" data-s="3"><i style="color:var(--A)">03</i><div><b>사례·서식</b><p class="dd">초·중·고 사례 + 바로 고쳐 쓰는 서식 · 디자인 템플릿</p><div class="kws"><span class="kw ">초·중·고 실제 사례</span><span class="kw ">같은 양식</span><span class="kw ">○○학교 서식(hwpx)</span></div></div></div><div class="dir" data-s="3"><i style="color:var(--D)">04</i><div><b>공유·확산</b><p class="dd">웹으로 언제든 찾아 쓰는 길라잡이</p><div class="kws"><span class="kw ">웹 길라잡이</span><span class="kw ">서식 다운로드</span><span class="kw ">교육과정 도우미</span></div></div></div></div></section>
 <section class="slide " id="s7" data-title="길라잡이 구성"><p class="kick" data-s="1">GUIDE MAP</p><h2 class="tt" data-s="1" data-e="t7">길라잡이 9개 장</h2><div class="chs" data-s="2"><div class="ch"><b>Ⅰ</b><div><b>분과 활동 개요</b><span>비전 · 2025 비교</span></div></div><div class="ch"><b>Ⅱ</b><div><b>용어 해설</b><span>창체 · 교육과정 용어</span></div></div><div class="ch key"><b>Ⅲ</b><div><b>학생주도성</b><span>참여·주도 · 3단계 · 교사 역할</span><em>PART 1</em></div></div><div class="ch key"><b>Ⅳ</b><div><b>2022 개정 교육과정</b><span>성취기준 · 반영 경로 · 법령</span><em>PART 2</em></div></div><div class="ch"><b>Ⅴ</b><div><b>연간 운영 흐름도</b><span>영역별 월별 일정</span></div></div><div class="ch key"><b>Ⅵ</b><div><b>영역별 실제 사례</b><span>초·중·고 · 웹 ‘운영 사례’</span><em>PART 3</em></div></div><div class="ch"><b>Ⅶ</b><div><b>수업·활동 설계</b><span>깊이 있는 수업 흐름도</span></div></div><div class="ch"><b>Ⅷ</b><div><b>학교생활기록부</b><span>영역 구조 · 입력 주체</span></div></div><div class="ch"><b>Ⅸ</b><div><b>현장 Q&amp;A</b><span>자주 묻는 질문</span></div></div></div></section>
 <section class="slide " id="s8" data-title="참여와 주도"><p class="kick" data-s="1"><em>PART 1</em>AGENCY</p><h2 class="tt" data-s="1" data-e="t8">학생 참여 vs 학생 주도</h2>
   <div class="vs" data-s="2">
@@ -562,7 +602,7 @@ body.edit #editTip{display:block}
   </div>
   <p class="src">길라잡이 Ⅲ-3 · 판단 기준: 의제 발굴 · 기획 · 실행 · 평가·성찰을 누가 맡았나</p>
 </section>
-<section class="slide " id="s10" data-title="교사의 역할"><p class="kick" data-s="1"><em>PART 1</em>TEACHER</p><h2 class="tt" data-s="1" data-e="t10">교사의 역할</h2><div class="roles"><div class="rl" data-s="2"><i>🌱</i><div><b>환경 조성자</b><div class="kws"><span class="kw ">의견 제안</span><span class="kw ">시도 허용</span><span class="kw ">안전한 분위기</span></div></div></div><div class="rl" data-s="3"><i>🔗</i><div><b>자원 연결자</b><div class="kws"><span class="kw ">정보</span><span class="kw ">예산</span><span class="kw ">공간</span><span class="kw ">협력자</span></div></div></div><div class="rl" data-s="4"><i>🧭</i><div><b>경계 설정자</b><div class="kws"><span class="kw ">학생 결정 범위</span><span class="kw ">위생 · 안전 · 예산</span></div></div></div><div class="rl" data-s="5"><i>💬</i><div><b>성찰 촉진자</b><div class="kws"><span class="kw ">잘된 점</span><span class="kw ">아쉬운 점</span><span class="kw ">다음 계획</span></div></div></div></div><p class="src">길라잡이 Ⅲ-5</p></section>
+<section class="slide " id="s10" data-title="교사의 역할"><p class="kick" data-s="1"><em>PART 1</em>TEACHER</p><h2 class="tt" data-s="1" data-e="t10">교사의 역할</h2><div class="roles"><div class="rl" data-s="2"><i>🌱</i><div><b>환경 조성자</b><p class="dd">학생이 안전하게 제안·시도하는 분위기</p><div class="kws"><span class="kw ">의견 제안</span><span class="kw ">시도 허용</span><span class="kw ">안전한 분위기</span></div></div></div><div class="rl" data-s="3"><i>🔗</i><div><b>자원 연결자</b><p class="dd">필요한 정보·예산·공간·협력자 연결</p><div class="kws"><span class="kw ">정보</span><span class="kw ">예산</span><span class="kw ">공간</span><span class="kw ">협력자</span></div></div></div><div class="rl" data-s="4"><i>🧭</i><div><b>경계 설정자</b><p class="dd">학생 결정 범위와 교사 결정 영역 구분</p><div class="kws"><span class="kw ">학생 결정 범위</span><span class="kw ">위생 · 안전 · 예산</span></div></div></div><div class="rl" data-s="5"><i>💬</i><div><b>성찰 촉진자</b><p class="dd">활동 후 함께 돌아보는 시간 확보</p><div class="kws"><span class="kw ">잘된 점</span><span class="kw ">아쉬운 점</span><span class="kw ">다음 계획</span></div></div></div></div><p class="src">길라잡이 Ⅲ-5</p></section>
 <section class="slide " id="s11" data-title="교육과정 연계 교육활동"><p class="kick" data-s="1"><em>PART 2</em>CURRICULUM</p><h2 class="tt" data-s="1" data-e="t11">교육과정 연계 교육활동 · 3개 영역</h2><div class="routes"><div class="rt" data-s="2"><span class="no">01</span><b>교과 연계</b><span class="who">교과 교사 협력</span><ul><li><strong>성취기준</strong> 연계</li><li>교과 시수 안</li><li>영양교사: 자료 지원 · 공동 수업</li><li>세특: 교과 담당 교사</li></ul></div><div class="rt hl" data-s="3"><span class="no">02</span><b>창의적 체험활동</b><span class="who">영양교사 직접 운영</span><ul><li><strong>자율·자치 · 동아리 · 진로</strong></li><li>2026 중3·고3: 2015 개정(봉사 포함)</li><li>시수 편성 → 내부결재 → 운영</li><li>특기사항 기록</li></ul></div><div class="rt" data-s="4"><span class="no">03</span><b>학교자율시간</b><span class="who">과목 · 활동 개설</span><ul><li>초3~6 · 중학교</li><li>고등: <strong>학교주도 활동 시간</strong></li><li>초등 활동: 학운위 심의</li><li>과목: 교육감 승인 · <strong>전년도 8. 31.</strong>(경기 초등)</li></ul></div></div><p class="src">길라잡이 Ⅳ-1·Ⅳ-3 · 교육부 고시 제2022-33호</p></section>
 <section class="slide " id="s12" data-title="영역별 결재·예산·생기부"><p class="kick" data-s="1"><em>PART 2</em>DECIDE</p><h2 class="tt" data-s="1" data-e="t12">영역별 결재선 · 예산 · 생기부</h2>
   <table class="dt" data-s="2">
@@ -585,8 +625,8 @@ body.edit #editTip{display:block}
 </section>
 <section class="slide " id="s14" data-title="교육과정 영역별 실제 사례"><p class="kick" data-s="1"><em>PART 3</em>CASES</p><h2 class="tt" data-s="1" data-e="t14">교육과정 영역별 실제 사례</h2>
   <div class="form4" data-s="1"><span>개요</span><i>→</i><span>운영 흐름도</span><i>→</i><span>계획서</span><i>→</i><span>실천사례</span><small>모든 사례 같은 양식</small></div>
-  <table class="mx" data-s="2"><tr><th></th><th class="lvE">초등학교</th><th class="lvM">중학교</th><th class="lvH">고등학교</th></tr><tr><th>자율·자치</th><td><span><b class="pick">사계절 프로젝트</b></span><span>지구사랑 저탄소</span><span>저탄소 삼행시 공모전</span></td><td><span>급식OMT</span><span>급식모니터링</span><span>겨울 텀블러 캠페인</span></td><td><span>아침먹기캠페인</span><span>우리들이 정한 식단</span><span>잔반 그래프</span></td></tr><tr><th>동아리</th><td><span>학교급식 이해 동아리</span><span>지속가능한 식생활 동아리</span></td><td><span><b class="pick">푸드몽 (식품 진로)</b></span></td><td><span>조리과학반</span><span>소작농 동아리</span></td></tr><tr><th>진로</th><td><span><b class="pick">먹거리에서 발견하는 나의 꿈</b></span></td><td><span>—</span></td><td><span>요리아이디어 발표회</span><span>직업인 인터뷰</span></td></tr><tr><th>학교자율시간</th><td><span>EAT 프로젝트 (5학년)</span></td><td><span>—</span></td><td><span><b class="pick">SLAT-EAT</b></span></td></tr><tr><th>교과 연계</th><td><span>오늘은 채식 요일</span><span>세상에서 가장 슬픈 괴물</span></td><td><span><b class="pick">식품포장지 콜라주 (가정)</b></span></td><td><span>비건? 비긴!</span><span>AI Know, ESG!</span><span>비전캠프 (통합과학2)</span></td></tr></table>
-  <p class="src">초록 = 오늘 볼 사례 · 고등 실제 운영 중심, 초·중 자율시간·교과 연계는 문헌 기반</p>
+  <table class="mx" data-s="2"><tr><th></th><th class="lvE">초등학교</th><th class="lvM">중학교</th><th class="lvH">고등학교</th></tr><tr><th>자율·자치</th><td><span><b class="pick">사계절 프로젝트</b> 🎨</span><span>지구사랑 저탄소</span><span>저탄소 삼행시 공모전 🎨</span></td><td><span>급식OMT</span><span>급식모니터링</span><span>겨울 텀블러 캠페인</span></td><td><span>아침먹기캠페인</span><span>우리들이 정한 식단</span><span>잔반 그래프</span></td></tr><tr><th>동아리</th><td><span>학교급식 이해 동아리</span><span>지속가능한 식생활 동아리</span></td><td><span><b class="pick">푸드몽 (식품 진로)</b></span></td><td><span>조리과학반</span><span>소작농 동아리</span></td></tr><tr><th>진로</th><td><span><b class="pick">먹거리에서 발견하는 나의 꿈</b></span></td><td><span><i class="soon">사례 준비 중</i></span></td><td><span>요리아이디어 발표회</span><span>직업인 인터뷰</span></td></tr><tr><th>학교자율시간</th><td><span>EAT 프로젝트 (5학년)</span></td><td><span><i class="soon">사례 준비 중</i></span></td><td><span><b class="pick">SLAT-EAT</b></span></td></tr><tr><th>교과 연계</th><td><span>오늘은 채식 요일 🎨</span><span>세상에서 가장 슬픈 괴물 🎨</span><span>슬로푸드 🎨</span><span>내 이름은 푸른 점 🎨</span></td><td><span><b class="pick">식품포장지 콜라주 (가정)</b></span><span>채식주의? NO! 🎨</span></td><td><span>비건? 비긴! 🎨</span><span>AI Know, ESG! 🎨</span><span>비전캠프 (통합과학2)</span></td></tr></table>
+  <p class="src">초록 = 오늘 볼 사례 · 🎨 = 미리캔버스·캔바 템플릿 링크 · 고등 실제 운영 중심, 초·중 자율시간·교과 연계는 문헌 기반</p>
 </section>
 <section class="slide case3" id="s15" data-title="사례 · 초등학교" data-noclick>
   <div class="head" data-s="1">
@@ -601,10 +641,10 @@ body.edit #editTip{display:block}
   <div data-s="1"><div class="atabs"><span class="">교과 연계</span><span class="on">자율·자치</span><span class="">동아리</span><span class="">진로</span><span class="">학교자율시간</span></div></div>
   <div class="cbody">
     <div class="cl" data-s="2">
-      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>준비</em><div class="kws sm"><span class="kw ">계획 · 물품</span><span class="kw ">포스터 홍보</span><span class="kw ">전직원 협조 쪽지</span></div></div><div><em>진행</em><div class="kws sm"><span class="kw ">남김없이 먹기</span><span class="kw ">계절 스티커</span><span class="kw ">전교생 공동 작품</span></div></div><div><em>진행 후</em><div class="kws sm"><span class="kw ">결과물 게시</span><span class="kw ">지속 독려</span></div></div></div></div>
+      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>준비</em><span>계획 · 물품 · 포스터 홍보 · 전직원 협조 쪽지</span></div><div><em>진행</em><span>남김없이 먹기 · 계절 스티커 · 전교생 공동 작품</span></div><div><em>진행 후</em><span>결과물 게시 · 지속 독려</span></div></div></div>
       <div class="cbox"><h4>주도성 점검</h4><div class="who4"><div class="t">의제<b>교사</b></div><div class="t">기획<b>교사</b></div><div class="m">실행<b>전교생+자치회</b></div><div class="t">성찰<b>교사</b></div></div></div>
       <div class="cbox"><h4>교육과정 연결</h4><div class="kv"><div><em>영역</em><span>창체 자율·자치활동</span></div><div><em>생기부</em><span>자율·자치 특기사항</span></div><div><em>성취기준</em><span>[6실02-04] · [4도04-02]</span></div></div></div>
-      <p class="nextf">→ 다음 장: 업무서식 미리보기 · 내려받기</p>
+      <div class="cbox"><h4>바로 쓰는 서식 · 누르면 내려받기 <small class="nx">미리보기는 다음 장</small></h4><div class="dls"><a class="dlb" href="https://drive.usercontent.google.com/download?id=1KQ5BmU1iqhuGC2ngtfuRhjq4S63PSWmr&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>사계절 프로젝트 운영 계획서</span><i>↓</i></a><a class="dlb" href="https://drive.usercontent.google.com/download?id=1PaNizK4ZVFYRZE63e7uBDC80W6OP_JM0&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>전직원 협조 쪽지 · 포스터 안내</span><i>↓</i></a><a class="dlb" href="https://link24.kr/Edtygi6" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>계절 배경 포스터 (미리캔버스)</span><i>↗</i></a></div></div>
     </div>
     <div class="site" data-s="2" data-hash="case-e-seasons"><div class="bar"><b></b><b></b><b></b><span class="url">LEAD 길라잡이 › 운영 사례 › 사계절 프로젝트</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab="case-e-seasons"><i>↗</i>새 탭</button></div><div class="win"><img src="present/case-e-seasons.jpg" alt="사계절 프로젝트 사례 화면"><iframe title="사계절 프로젝트" loading="lazy"></iframe></div></div>
   </div></section>
@@ -622,10 +662,10 @@ body.edit #editTip{display:block}
   <div data-s="1"><div class="atabs"><span class="">교과 연계</span><span class="">자율·자치</span><span class="on">동아리</span><span class="">진로</span><span class="">학교자율시간</span></div></div>
   <div class="cbody">
     <div class="cl" data-s="2">
-      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>준비</em><div class="kws sm"><span class="kw ">동아리 조직</span><span class="kw ">급식실 탐방</span><span class="kw ">위생·안전교육</span></div></div><div><em>진행</em><div class="kws sm"><span class="kw ">급식 쿠키</span><span class="kw ">저탄소 식단</span><span class="kw ">직업 카드 · AI 인터뷰</span><span class="kw ">발효음식 · 소울푸드</span></div></div><div><em>진행 후</em><div class="kws sm"><span class="kw ">진로 탐험 여권</span><span class="kw ">축제 공유</span><span class="kw ">진로 계획</span></div></div></div></div>
+      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>준비</em><span>동아리 조직 · 급식실 탐방 · 위생·안전교육</span></div><div><em>진행</em><span>급식 쿠키 · 저탄소 식단 · 직업 카드 · AI 인터뷰 · 발효음식 · 소울푸드</span></div><div><em>진행 후</em><span>진로 탐험 여권 · 축제 공유 · 진로 계획</span></div></div></div>
       <div class="cbox"><h4>주도성 점검</h4><div class="who4"><div class="t">의제<b>교사</b></div><div class="m">기획<b>교사+학생 역할</b></div><div class="s">실행<b>학생 실습</b></div><div class="s">성찰<b>학생 포트폴리오</b></div></div></div>
       <div class="cbox"><h4>교육과정 연결</h4><div class="kv"><div><em>영역</em><span>창체 동아리활동 (진로 연계)</span></div><div><em>생기부</em><span>동아리 특기사항 (담당교사 500자)</span></div><div><em>범교과</em><span>진로 · 환경·지속가능발전</span></div></div></div>
-      <p class="nextf">→ 다음 장: 업무서식 미리보기 · 내려받기</p>
+      <div class="cbox"><h4>바로 쓰는 서식 · 누르면 내려받기 <small class="nx">미리보기는 다음 장</small></h4><div class="dls"><a class="dlb" href="https://drive.usercontent.google.com/download?id=1V_yPT5Gl_EqtlB43L4xz8-hJjuLsbXOy&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>「푸드몽」 운영 계획서</span><i>↓</i></a><a class="dlb" href="https://drive.usercontent.google.com/download?id=1UYGZ2Sl-KAis-hTHNtL3NPe-SWYN3UZX&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>활동지 · 직업 카드 7종</span><i>↓</i></a></div></div>
     </div>
     <div class="site" data-s="2" data-hash="case-m-foodmong"><div class="bar"><b></b><b></b><b></b><span class="url">LEAD 길라잡이 › 운영 사례 › 식품 진로 동아리 「푸드몽」</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab="case-m-foodmong"><i>↗</i>새 탭</button></div><div class="win"><img src="present/case-m-foodmong.jpg" alt="식품 진로 동아리 「푸드몽」 사례 화면"><iframe title="식품 진로 동아리 「푸드몽」" loading="lazy"></iframe></div></div>
   </div></section>
@@ -659,10 +699,10 @@ body.edit #editTip{display:block}
   <div data-s="1"><div class="atabs"><span class="">교과 연계</span><span class="">자율·자치</span><span class="">동아리</span><span class="on">진로</span><span class="">학교자율시간</span></div></div>
   <div class="cbody">
     <div class="cl" data-s="2">
-      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>준비</em><div class="kws sm"><span class="kw ">12차시 확보</span><span class="kw ">담임 · 진로 담당 협의</span><span class="kw ">기록지 · 기획서</span></div></div><div><em>진행</em><div class="kws sm"><span class="kw ">흥미·강점 찾기</span><span class="kw ">먹거리 직업 지도</span><span class="kw ">영양교사 역할 체험</span><span class="kw ">모둠 프로젝트</span></div></div><div><em>진행 후</em><div class="kws sm"><span class="kw ">먹거리 진로 박람회</span><span class="kw ">진로 포트폴리오</span><span class="kw ">자기평가</span></div></div></div></div>
+      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>준비</em><span>12차시 확보 · 담임 · 진로 담당 협의 · 기록지 · 기획서</span></div><div><em>진행</em><span>흥미·강점 찾기 · 먹거리 직업 지도 · 영양교사 역할 체험 · 모둠 프로젝트</span></div><div><em>진행 후</em><span>먹거리 진로 박람회 · 진로 포트폴리오 · 자기평가</span></div></div></div>
       <div class="cbox"><h4>주도성 점검</h4><div class="who4"><div class="s">의제<b>학생 (식생활 문제)</b></div><div class="s">기획<b>학생 모둠</b></div><div class="s">실행<b>학생 역할 체험</b></div><div class="s">성찰<b>포트폴리오</b></div></div></div>
       <div class="cbox"><h4>교육과정 연결</h4><div class="kv"><div><em>영역</em><span>창체 진로 · 학교자율시간 연계</span></div><div><em>성취기준</em><span>[6실01-04] 균형 잡힌 식사</span></div><div><em>범교과</em><span>진로 · 안전·건강</span></div></div></div>
-      <p class="nextf">→ 다음 장: 업무서식 미리보기 · 내려받기</p>
+      <div class="cbox"><h4>바로 쓰는 서식 · 누르면 내려받기 <small class="nx">미리보기는 다음 장</small></h4><div class="dls"><a class="dlb" href="https://drive.usercontent.google.com/download?id=10STZeuwl6TipJtJwo9OXCj6JnojdByjS&export=download&confirm=t" target="_blank" rel="noopener"><em>HWP</em><span>진로교육 운영 계획(안)</span><i>↓</i></a><a class="dlb" href="https://drive.usercontent.google.com/download?id=1AltKE_HVWZChrkjjUUXvHnLrKXgAzMIu&export=download&confirm=t" target="_blank" rel="noopener"><em>HWP</em><span>12차시 학습지 모음</span><i>↓</i></a></div></div>
     </div>
     <div class="site" data-s="2" data-hash="case-e-career"><div class="bar"><b></b><b></b><b></b><span class="url">LEAD 길라잡이 › 운영 사례 › 먹거리에서 발견하는 나의 꿈</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab="case-e-career"><i>↗</i>새 탭</button></div><div class="win"><img src="present/case-e-career.jpg" alt="먹거리에서 발견하는 나의 꿈 사례 화면"><iframe title="먹거리에서 발견하는 나의 꿈" loading="lazy"></iframe></div></div>
   </div></section>
@@ -680,10 +720,10 @@ body.edit #editTip{display:block}
   <div data-s="1"><div class="atabs"><span class="">교과 연계</span><span class="">자율·자치</span><span class="">동아리</span><span class="">진로</span><span class="on">학교자율시간</span></div></div>
   <div class="cbody">
     <div class="cl" data-s="2">
-      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>건강 데이터</em><div class="kws sm"><span class="kw ">12차시</span><span class="kw ">혈당 측정 실험</span><span class="kw ">데이터 분석</span><span class="kw ">소논문 계획</span></div></div><div><em>지속가능</em><div class="kws sm"><span class="kw ">12차시</span><span class="kw ">SDGs 토론</span><span class="kw ">스마트팜 코딩</span><span class="kw ">정책 제안</span></div></div><div><em>공동체</em><div class="kws sm"><span class="kw ">10차시+상시</span><span class="kw ">치유텃밭</span><span class="kw ">팀 프로젝트</span><span class="kw ">소셜다이닝</span></div></div></div></div>
+      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>건강 데이터</em><span>12차시 · 혈당 측정 실험 · 데이터 분석 · 소논문 계획</span></div><div><em>지속가능</em><span>12차시 · SDGs 토론 · 스마트팜 코딩 · 정책 제안</span></div><div><em>공동체</em><span>10차시+상시 · 치유텃밭 · 팀 프로젝트 · 소셜다이닝</span></div></div></div>
       <div class="cbox"><h4>주도성 점검</h4><div class="who4"><div class="t">의제<b>교사(교육과정)</b></div><div class="m">기획<b>학생 팀</b></div><div class="s">실행<b>학생</b></div><div class="s">성찰<b>산출물 발표</b></div></div></div>
       <div class="cbox"><h4>교육과정 연결</h4><div class="kv"><div><em>결재선</em><span>교육과정부 (교육과정위원회)</span></div><div><em>생기부</em><span>자율·자치 특기사항 · 교과 연계 시 세특</span></div><div><em>연계 교과</em><span>기술·가정 · 생활과 과학 등</span></div></div></div>
-      <p class="nextf">→ 다음 장: 업무서식 미리보기 · 내려받기</p>
+      <div class="cbox"><h4>바로 쓰는 서식 · 누르면 내려받기 <small class="nx">미리보기는 다음 장</small></h4><div class="dls"><a class="dlb" href="https://drive.usercontent.google.com/download?id=1f4CkpT7WlFCHVMpdEUX6q96lhY9ARv1M&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>2025 SLAT-EAT 운영 계획 (실적 예시)</span><i>↓</i></a><a class="dlb" href="https://drive.usercontent.google.com/download?id=1zzfJh7JU9Iu_ZksdAq5QL0A75nKpqG0p&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>SLAT 운영 계획 양식</span><i>↓</i></a><a class="dlb" href="https://drive.usercontent.google.com/download?id=1uUfyZsiRSnqePngSGaZBf2iwc2mENDLh&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>가정통신문 ① 에코딩 캠프</span><i>↓</i></a><a class="dlb" href="https://drive.usercontent.google.com/download?id=1tiJpqt1DTfcmFVIdLFdAG4mPmwOZw67A&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>가정통신문 ② 치유텃밭·소셜다이닝</span><i>↓</i></a></div></div>
     </div>
     <div class="site" data-s="2" data-hash="case-h-slat-eat"><div class="bar"><b></b><b></b><b></b><span class="url">LEAD 길라잡이 › 운영 사례 › SLAT-EAT</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab="case-h-slat-eat"><i>↗</i>새 탭</button></div><div class="win"><img src="present/case-h-slat-eat.jpg" alt="SLAT-EAT 사례 화면"><iframe title="SLAT-EAT" loading="lazy"></iframe></div></div>
   </div></section>
@@ -701,16 +741,17 @@ body.edit #editTip{display:block}
   <div data-s="1"><div class="atabs"><span class="on">교과 연계</span><span class="">자율·자치</span><span class="">동아리</span><span class="">진로</span><span class="">학교자율시간</span></div></div>
   <div class="cbody">
     <div class="cl" data-s="2">
-      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>준비</em><div class="kws sm"><span class="kw ">공모전 계획</span><span class="kw ">물품 구입</span><span class="kw ">가정 수업에서 안내</span></div></div><div><em>진행</em><div class="kws sm"><span class="kw ">간식 포장지 수집</span><span class="kw ">식품첨가물 · 영양표시 분석</span><span class="kw ">콜라주 제작</span></div></div><div><em>진행 후</em><div class="kws sm"><span class="kw ">우수작 선정</span><span class="kw ">시상</span><span class="kw ">작품 게시</span></div></div></div></div>
+      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>준비</em><span>공모전 계획 · 물품 구입 · 가정 수업에서 안내</span></div><div><em>진행</em><span>간식 포장지 수집 · 식품첨가물 · 영양표시 분석 · 콜라주 제작</span></div><div><em>진행 후</em><span>우수작 선정 · 시상 · 작품 게시</span></div></div></div>
       <div class="cbox"><h4>주도성 점검</h4><div class="who4"><div class="t">의제<b>교사 (교과)</b></div><div class="t">기획<b>교사</b></div><div class="s">실행<b>학생 작품</b></div><div class="m">성찰<b>분석 · 게시</b></div></div></div>
       <div class="cbox"><h4>교육과정 연결</h4><div class="kv"><div><em>영역</em><span>교과 연계 (기술·가정)</span></div><div><em>성취기준</em><span>[9기가02-04] 영양 · 지속가능성</span></div><div><em>생기부</em><span>교과 세특 (교과 담당)</span></div></div></div>
-      <p class="nextf">→ 다음 장: 업무서식 미리보기 · 내려받기</p>
+      <div class="cbox"><h4>바로 쓰는 서식 · 누르면 내려받기 <small class="nx">미리보기는 다음 장</small></h4><div class="dls"><a class="dlb" href="https://drive.usercontent.google.com/download?id=1a5E230XhmBWRTOmCT_9Dd46DX9BEM-dK&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>식품포장지 콜라주 운영 계획서 (심사 기준 포함)</span><i>↓</i></a></div></div>
     </div>
     <div class="site" data-s="2" data-hash="case-m-subject-collage"><div class="bar"><b></b><b></b><b></b><span class="url">LEAD 길라잡이 › 운영 사례 › 식품포장지 콜라주 공모전</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab="case-m-subject-collage"><i>↗</i>새 탭</button></div><div class="win"><img src="present/case-m-subject-collage.jpg" alt="식품포장지 콜라주 공모전 사례 화면"><iframe title="식품포장지 콜라주 공모전" loading="lazy"></iframe></div></div>
   </div></section>
 <section class="slide formsl" id="s20c" data-title="서식 · 중학교" data-noclick><p class="kick" data-s="1"><em>PART 3</em>FORMS · 중학교</p><h2 class="tt" data-s="1">식품포장지 콜라주 공모전 <span class="tsub">업무서식 · 누르면 내려받기</span></h2><div class="gal" data-s="2"><div class="gc" data-s="2"><div class="gp"><div class="paper"><h5>식품포장지 콜라주 대회 운영 계획</h5><p class="org">○○학교 식생활교육관</p><p class="h">Ⅰ. 목적</p><p class="">생태·환경·영양 가치</p><p class="">식품 포장지 리터러시</p><p class="">식품첨가물 바로 알기</p><p class="h">Ⅱ. 내용</p><p class="">첨가물 · 영양표시 분석</p><p class="">콜라주 → 새활용</p><p class="h">Ⅲ. 세부 계획</p><p class="">1학년 · 기술·가정 시간 · 교과 교사</p></div></div><div class="gt"><span class="tag">계획서</span><b>운영 계획서</b></div><a class="dlb big" href="https://drive.usercontent.google.com/download?id=1a5E230XhmBWRTOmCT_9Dd46DX9BEM-dK&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>한글 파일 내려받기</span><i>↓</i></a></div><div class="gc" data-s="2"><div class="gp list"><div class="mini sm"><span class="tag">준비성 10%</span><b>다양한 포장지</b></div><div class="mini sm"><span class="tag">적절성 20%</span><b>첨가물 · 영양표시 분석</b></div><div class="mini sm"><span class="tag">적절성 20%</span><b>지속가능 식생활</b></div><div class="mini sm"><span class="tag">구성 · 독창성 · 완성도</span><b>콜라주 기법 · 표현</b></div></div><div class="gt"><span class="tag">계획서 수록</span><b>심사 기준 · 시상 계획</b></div><p class="gnote">계획서 안에 포함 · 그대로 수정해 사용</p></div></div></section>
 <section class="slide " id="s21" data-title="12개 주제"><p class="kick" data-s="1"><em>PART 4</em>TOPICS</p><h2 class="tt" data-s="1" data-e="t21">자료 주제 12개 통일</h2><div class="tp" data-s="2"><div><i>01</i>식품과 영양소</div><div><i>02</i>영양과 건강·질병</div><div><i>03</i>식품안전</div><div><i>04</i>올바른 식습관</div><div><i>05</i>식품위생</div><div><i>06</i>생태·환경</div><div><i>07</i>학교급식</div><div><i>08</i>식문화·문화다양성</div><div><i>09</i>식품과 조리실습</div><div><i>10</i>인성밥상</div><div><i>11</i>미래식생활</div><div><i>12</i>생애주기</div></div></section>
 <section class="slide " id="s22" data-title="바로 쓰는 업무 서식" data-noclick><p class="kick" data-s="1"><em>PART 4</em>FORMS</p><h2 class="tt" data-s="1" data-e="t22">바로 쓰는 업무 서식 · ○○학교 양식(hwpx)</h2><div class="fg" data-s="2"><div class="fc"><div class="top"><span class="tag">초등</span><span class="tag">학교자율시간</span></div><b>EAT 프로젝트 운영 계획 (5학년)</b><div class="kws sm"><span class="kw ">성취기준</span><span class="kw ">2차시 묶음</span><span class="kw ">담임/영양교사</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1Lv0kqEYOsZvV_D7b-QKt4_Q2afGduSw-&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div><div class="fc"><div class="top"><span class="tag">초등</span><span class="tag">동아리</span></div><b>지속가능한 식생활 동아리 계획서</b><div class="kws sm"><span class="kw ">동아리 조직</span><span class="kw ">연간 활동</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1HNFHASTFxBY8XDZ15-vAbmSstjUyfbhb&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div><div class="fc"><div class="top"><span class="tag">중학교</span><span class="tag">동아리·진로</span></div><b>「푸드몽」 운영 계획서</b><div class="kws sm"><span class="kw ">급식실 탐방</span><span class="kw ">조리 실습</span><span class="kw ">직업 탐색</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1V_yPT5Gl_EqtlB43L4xz8-hJjuLsbXOy&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div><div class="fc"><div class="top"><span class="tag">고등학교</span><span class="tag">자율·자치</span></div><b>‘잔반 ZERO’ 공모전 내부결재 공문</b><div class="kws sm"><span class="kw ">공문 본문 형식</span><span class="kw ">바로 기안</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=14qACiUeZPjR6OHsiM5DdhXPRG9PV3hu0&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div><div class="fc"><div class="top"><span class="tag">공통</span><span class="tag">Ⅶ장</span></div><b>깊이 있는 수업 흐름도 · 빈 양식</b><div class="kws sm"><span class="kw ">핵심아이디어</span><span class="kw ">성취기준</span><span class="kw ">활동 흐름</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1K6uCJ7_CN09dg3SFKX-JBvPO2-NmAu7L&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div><div class="fc"><div class="top"><span class="tag">공통</span><span class="tag">붙임 8</span></div><b>성취기준 마스터 연계표</b><div class="kws sm"><span class="kw ">초·중·고</span><span class="kw ">교과별 연계</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1jIXm3iqT_SCAfaI1naUe_jUqWSkwXA-D&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div></div><p class="fnote" data-s="3"><b>개인정보 삭제</b> · 빈칸만 채우면 내부결재 · 포스터는 <b>미리캔버스 · 캔바 템플릿</b></p></section>
+<section class="slide " id="s22k" data-title="디자인 템플릿 링크" data-noclick><p class="kick" data-s="1"><em>PART 4</em>KICK · TEMPLATE</p><h2 class="tt" data-s="1">링크 한 번이면, <span style="color:var(--leaf)">우리 학교 자료</span> 완성</h2><div class="kickflow" data-s="1"><span>🔗 링크 접속</span><i>→</i><span>템플릿 보기</span><i>→</i><span>편집기 열기</span><i>→</i><span class="hl">학교명 · 날짜만 수정</span><small>미리캔버스 · 캔바 · 수업 슬라이드 · 활동지 · 포스터</small></div><div class="tg"><div class="tc" data-s="2"><div class="top"><span class="tag">초등</span><span class="tag">자율·자치</span></div><b>사계절 프로젝트</b><div class="dls"><a class="dlb" href="https://link24.kr/Edtygi6" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>계절 배경 포스터</span><i>↗</i></a></div></div><div class="tc" data-s="2"><div class="top"><span class="tag">초등</span><span class="tag">자율·자치</span></div><b>저탄소 삼행시 공모전</b><div class="dls"><a class="dlb" href="https://link24.kr/4FtGYPD" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>공모전 포스터</span><i>↗</i></a><a class="dlb" href="https://link24.kr/4xYITel" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>응모 종이</span><i>↗</i></a></div></div><div class="tc" data-s="2"><div class="top"><span class="tag">초등</span><span class="tag">교과 연계</span></div><b>오늘은 채식 요일</b><div class="dls"><a class="dlb" href="https://link24.kr/1RF815w" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>수업 슬라이드</span><i>↗</i></a><a class="dlb" href="https://link24.kr/3YEDmtQ" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>학습활동지</span><i>↗</i></a></div></div><div class="tc" data-s="2"><div class="top"><span class="tag">초등</span><span class="tag">교과 연계</span></div><b>세상에서 가장 슬픈 괴물</b><div class="dls"><a class="dlb" href="https://link24.kr/ja65r2" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>수업 슬라이드</span><i>↗</i></a><a class="dlb" href="https://link24.kr/FWTkUO8" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>학습활동지</span><i>↗</i></a></div></div><div class="tc" data-s="3"><div class="top"><span class="tag">중학교</span><span class="tag">교과 연계</span></div><b>채식주의? NO!</b><div class="dls"><a class="dlb" href="https://link24.kr/A46KnpU" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>수업 슬라이드</span><i>↗</i></a><a class="dlb" href="https://link24.kr/HSYA05K" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>학습활동지</span><i>↗</i></a></div></div><div class="tc" data-s="3"><div class="top"><span class="tag">고등학교</span><span class="tag">교과 연계</span></div><b>비건? 비긴!</b><div class="dls"><a class="dlb" href="https://link24.kr/2qZBreZ" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>수업 슬라이드</span><i>↗</i></a><a class="dlb" href="https://link24.kr/FAeEWlS" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>학습활동지</span><i>↗</i></a></div></div><div class="tc" data-s="3"><div class="top"><span class="tag">고등학교</span><span class="tag">교과 연계</span></div><b>AI Know, ESG!</b><div class="dls"><a class="dlb" href="https://link24.kr/90biCDJ" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>수업 슬라이드</span><i>↗</i></a><a class="dlb" href="https://link24.kr/6ihrRby" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>학습활동지</span><i>↗</i></a></div></div><div class="tc" data-s="3"><div class="top"><span class="tag">초등</span><span class="tag">가정 연계</span></div><b>저탄소 급식의 날 학부모 연수</b><div class="dls"><a class="dlb" href="https://link24.kr/3YEDoBe" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>학부모 팜플렛</span><i>↗</i></a></div></div></div></section>
 <section class="slide " id="s23" data-title="길라잡이 사이트" data-noclick data-tabs="tk"><p class="kick" data-s="1"><em>PART 4</em>TOOLKIT</p><h2 class="tt" data-s="1" data-e="t23">길라잡이 사이트 한 바퀴</h2>
   <div class="tk">
     <div class="tkl" data-s="2">
@@ -724,12 +765,12 @@ body.edit #editTip{display:block}
     <div class="site" data-s="2" id="tkSite" data-hash="ch3"><div class="bar"><b></b><b></b><b></b><span class="url" id="tkUrl">LEAD 길라잡이 › 길라잡이</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab id="tkTab"><i>↗</i>새 탭</button></div><div class="win"><img id="tkImg" src="present/ch3.jpg" alt="길라잡이 화면"><iframe title="LEAD 길라잡이" loading="lazy"></iframe></div></div>
   </div>
 </section>
-<section class="slide " id="s24" data-title="운영 성과"><p class="kick" data-s="1">RESULTS</p><h2 class="tt" data-s="1" data-e="t24">운영 성과</h2><div class="rs"><div data-s="2"><i>🧭</i><b>교육과정 연계</b><div class="kws"><span class="kw ">편성 경로 · 절차</span><span class="kw ">창체 · 학교자율시간 · 교과</span><span class="kw ">행사 → 교육과정 안</span></div></div><div data-s="3"><i>🙋</i><b>학생주도성</b><div class="kws"><span class="kw ">참여·주도 기준</span><span class="kw ">3단계 모델</span><span class="kw ">교사 역할</span></div></div><div data-s="4"><i>🛠️</i><b>현장 적용성</b><div class="kws"><span class="kw ">초·중·고 같은 양식</span><span class="kw ">○○학교 서식</span><span class="kw ">바로 내부결재</span></div></div><div data-s="5"><i>🌐</i><b>공유·확산</b><div class="kws"><span class="kw ">웹 길라잡이</span><span class="kw ">서식 다운로드</span><span class="kw ">대표강의</span></div></div></div></section>
+<section class="slide " id="s24" data-title="운영 성과"><p class="kick" data-s="1">RESULTS</p><h2 class="tt" data-s="1" data-e="t24">운영 성과</h2><div class="rs"><div data-s="2"><i>🧭</i><b>교육과정 연계</b><span class="rsd"><em>행사 중심 → 교육과정 안 운영 기준 마련</em><span class="kws"><span class="kw ">편성 경로 · 절차</span><span class="kw ">창체 · 학교자율시간 · 교과</span><span class="kw ">행사 → 교육과정 안</span></span></span></div><div data-s="3"><i>🙋</i><b>학생주도성</b><span class="rsd"><em>교사가 자기 활동의 주도성 점검</em><span class="kws"><span class="kw ">참여·주도 기준</span><span class="kw ">3단계 모델</span><span class="kw ">교사 역할</span></span></span></div><div data-s="4"><i>🛠️</i><b>현장 적용성</b><span class="rsd"><em>계획서를 고쳐 바로 내부결재</em><span class="kws"><span class="kw ">초·중·고 같은 양식</span><span class="kw ">○○학교 서식</span><span class="kw ">바로 내부결재</span></span></span></div><div data-s="5"><i>🌐</i><b>공유·확산</b><span class="rsd"><em>다른 학교와 계속 나누는 기반</em><span class="kws"><span class="kw ">웹 길라잡이</span><span class="kw ">서식 다운로드</span><span class="kw ">대표강의</span></span></span></div></div></section>
 <section class="slide " id="s25" data-title="다음 과제"><p class="kick" data-s="1">NEXT</p><h2 class="tt" data-s="1" data-e="t25">향후 과제</h2>
   <div class="road" data-s="2">
-    <div><i>01</i><b>초·중 사례 현장 적용</b><span>학교자율시간 · 교과 연계</span></div>
-    <div><i>02</i><b>성취기준 코드 검증</b><span>원문 재대조</span></div>
-    <div><i>03</i><b>생기부 예시 보완</b><span>영역별 특기사항</span></div>
+    <div><i>01</i><b>초·중 사례 현장 적용</b><span>학교자율시간 · 교과 연계 사례를 실제 학교에 적용 · 보완</span></div>
+    <div><i>02</i><b>성취기준 코드 검증</b><span>학교급별 연계 성취기준 원문 재대조</span></div>
+    <div><i>03</i><b>생기부 예시 보완</b><span>영역별 특기사항 예시 확충 · 현장 Q&amp;A 반영</span></div>
   </div>
   <div class="end" data-s="3">
     <img src="present/qr.png" alt="LEAD 길라잡이 주소 QR 코드">
@@ -740,7 +781,7 @@ body.edit #editTip{display:block}
 </div></div>
 <nav id="ctl" aria-label="발표 조작">
   <button id="prev" title="이전 (←)">‹ 이전</button>
-  <span class="pg" id="pg">1 / 30</span>
+  <span class="pg" id="pg">1 / 31</span>
   <button id="next" title="다음 (→, Space, Enter)">다음 ›</button>
   <button id="openSite" title="길라잡이를 새 탭으로 (D)">↗ 사이트</button>
   <button id="edit" title="편집 모드 (E)">✎ 편집</button>
@@ -756,7 +797,7 @@ var store = {get:function(k){try{return localStorage.getItem(k)}catch(e){return 
 
 /* 화면 맞춤 */
 var stage = $("#stage");
-function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform="translate(-50%,-50%) scale("+s+")"}
+function fit(){var m=innerWidth<innerHeight&&innerWidth<900;document.body.classList.toggle("mobile",m);stage.style.setProperty("--z",String(innerWidth/1920));var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform="translate(-50%,-50%) scale("+s+")"}
 addEventListener("resize",fit);fit();
 
 /* 슬라이드 이동 */
@@ -848,7 +889,7 @@ document.addEventListener("keydown",function(e){
   else if(k==="d"||k==="D"){openTab("team")}
   else if(k==="Escape"){stopLive(document)}
 });
-$("#viewport").addEventListener("click",function(e){
+$("#viewport").addEventListener("click",function(e){ if(document.body.classList.contains("mobile")) return;
   if(editing||slides[cur].hasAttribute("data-noclick")||e.target.closest("button,a,.site,input,[contenteditable]")) return; next();
 });
 
