@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LEAD 길라잡이 발표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#07080a;--card:#15181e;--card2:#1b1f26;--line:rgba(255,255,255,.1);
+  --paper:#f6f1e6;--muted:#a9adb5;--dim:#6d727b;
+  --L:#6f95f0;--E:#f2a24a;--A:#5fbf7c;--D:#b48cf2;--leaf:#9ee06a;--red:#e5484d;
+  --f-disp:"Unbounded","Noto Sans KR",system-ui,sans-serif;
+  --f-body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--paper);font-family:var(--f-body);overflow:hidden;word-break:keep-all;overflow-wrap:break-word}
+button{font:inherit;color:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:96px 130px 110px;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s;overflow:hidden}
+.slide.on{opacity:1;visibility:visible;transition:opacity .5s ease}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 600px at 88% 112%,rgba(111,149,240,.10),transparent 60%),radial-gradient(800px 500px at 8% -12%,rgba(95,191,124,.08),transparent 60%)}
+[data-s]{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+[data-s].in{opacity:1;transform:none}
+.kick{font-family:var(--f-disp);font-size:20px;font-weight:600;letter-spacing:.22em;color:var(--leaf);margin:0 0 20px;text-transform:uppercase}
+.kick em{font-style:normal;color:var(--dim);margin-right:14px}
+h2.tt{font-size:64px;line-height:1.22;font-weight:900;letter-spacing:-.025em;margin:0 0 22px}
+.lead{font-size:27px;line-height:1.65;color:var(--muted);margin:0;max-width:1400px}
+.lead b{color:var(--paper)}
+.src{position:absolute;left:130px;bottom:62px;font-size:16px;color:var(--dim);margin:0}
+.tag{display:inline-block;font-size:16px;font-weight:800;border-radius:999px;padding:4px 12px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line);color:#d7d9dd}
+.tag.self{background:rgba(242,162,74,.14);box-shadow:inset 0 0 0 1px rgba(242,162,74,.45);color:#ffc98a}
+.demo{display:inline-flex;align-items:center;gap:12px;border:0;border-radius:999px;padding:14px 28px 14px 18px;font-size:22px;font-weight:800;background:var(--paper);color:#0b0d10;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);transition:transform .2s}
+.demo:hover{transform:translateY(-3px)}
+.demo i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#0b0d10;color:var(--paper);font-style:normal;font-size:14px}
+.demo.sm{font-size:17px;padding:9px 18px 9px 12px;gap:9px}
+.demo.sm i{width:26px;height:26px;font-size:12px}
+.demo.ghost{background:rgba(255,255,255,.08);color:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.demo.ghost i{background:var(--paper);color:#0b0d10}
+
+/* 브라우저 틀 + 실시간 사이트 */
+.site{border-radius:18px;overflow:hidden;background:#1b1e24;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 40px 90px -40px rgba(0,0,0,.95);display:flex;flex-direction:column}
+.site .bar{height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;background:#22262d}
+.site .bar>b{width:12px;height:12px;border-radius:50%;background:#3a3f48;flex:none}
+.site .bar .url{margin-left:12px;font-size:15px;color:var(--muted);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site .bar .demo{margin-left:6px}
+.site .win{position:relative;flex:1;background:#f6f3ec;overflow:hidden}
+.site .win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.site .win iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+.site.live .win iframe{display:block}
+.site .live-badge{display:none;font-size:13px;font-weight:900;color:#fff;background:var(--red);border-radius:6px;padding:3px 8px;letter-spacing:.06em}
+.site.live .live-badge{display:inline-block}
+
+/* 1 표지 */
+#s1{padding:0}
+#s1 .in1{position:absolute;left:130px;top:50%;transform:translateY(-50%);width:900px}
+#s1 .brand{font-family:var(--f-disp);font-weight:800;font-size:132px;line-height:1;letter-spacing:-.02em;margin:0;background:linear-gradient(90deg,var(--L),var(--E) 40%,var(--A) 70%,var(--D));-webkit-background-clip:text;background-clip:text;color:transparent}
+#s1 .ko{font-size:52px;font-weight:900;line-height:1.3;margin:26px 0 14px;letter-spacing:-.02em}
+#s1 .sub{font-size:28px;color:#d7d9dd;margin:0 0 40px;line-height:1.6}
+#s1 .meta{font-size:22px;color:var(--muted);margin:38px 0 0;line-height:1.8}
+#s1 .shot{position:absolute;right:110px;top:50%;transform:translateY(-50%) rotate(-1.5deg);width:780px;height:520px}
+#s1 .shot.in{transform:translateY(-50%) rotate(-1.5deg)}
+
+/* 2 WHY */
+.why3{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:60px}
+.wc{border-radius:26px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:44px 44px 48px;display:flex;flex-direction:column;gap:18px;min-height:560px}
+.wc .src2{font-size:21px;font-weight:800;color:var(--leaf);letter-spacing:.02em}
+.wc b{font-size:44px;font-weight:900;line-height:1.3}
+.wc p{margin:0;font-size:25px;line-height:1.65;color:var(--muted)}
+.wc p strong{color:var(--paper)}
+
+/* 3 질문 */
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:60px}
+.q{position:relative;border-radius:28px 28px 28px 6px;background:linear-gradient(160deg,#1b1f26,#12151a);box-shadow:inset 0 0 0 1px var(--line);padding:48px 46px 52px;min-height:380px}
+.q i{font-style:normal;font-family:var(--f-disp);font-size:20px;color:var(--E);display:block;margin-bottom:16px}
+.q q{display:block;font-size:40px;font-weight:900;line-height:1.45;quotes:"“" "”"}
+.q small{display:block;margin-top:24px;font-size:23px;color:var(--muted);line-height:1.55}
+.conc{margin-top:64px;display:flex;align-items:center;gap:26px;padding:28px 36px;border-radius:22px;background:rgba(229,72,77,.08);box-shadow:inset 0 0 0 1px rgba(229,72,77,.35)}
+.conc b{font-size:34px;font-weight:900;color:#ffb3a8;white-space:nowrap}
+.conc span{font-size:26px;color:#d7d9dd;line-height:1.55}
+
+/* 4 비전 */
+.vis{display:grid;grid-template-columns:820px 1fr;gap:70px;margin-top:30px;align-items:start}
+.lead4{display:flex;flex-direction:column;gap:14px}
+.lead4 div{display:flex;align-items:baseline;gap:22px;padding:14px 0;border-bottom:1px solid var(--line)}
+.lead4 b{font-family:var(--f-disp);font-size:100px;font-weight:800;line-height:1;width:96px}
+.lead4 span{font-family:var(--f-disp);font-size:38px;font-weight:600;letter-spacing:-.01em}
+.lead4 small{font-size:24px;color:var(--muted);margin-left:auto}
+.vline{margin:26px 0 0;font-size:28px;font-weight:800;line-height:1.5}
+.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:25px;border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}
+.cmp th,.cmp td{padding:28px 24px;text-align:left;border-bottom:1px solid var(--line);line-height:1.45;vertical-align:top}
+.cmp tr:last-child td{border-bottom:0}
+.cmp th{font-size:19px;color:var(--muted);font-weight:700;background:rgba(255,255,255,.03)}
+.cmp th.new{color:var(--leaf)}
+.cmp td:first-child{color:var(--muted);font-weight:700;white-space:nowrap;width:150px}
+.cmp td.old{color:#b9bcc3}
+.cmp td.new{font-weight:800;color:#fff;background:rgba(158,224,106,.06)}
+
+/* 5 참여 vs 주도 */
+.vs{display:grid;grid-template-columns:240px 1fr 1fr;margin-top:40px;border-radius:26px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.vs>div{padding:34px 34px;border-bottom:1px solid var(--line);font-size:29px;line-height:1.45;display:flex;align-items:center}
+.vs .h{font-size:34px;font-weight:900;padding:26px 30px}
+.vs .h.p{color:var(--L);background:rgba(111,149,240,.08)}
+.vs .h.d{color:var(--A);background:rgba(95,191,124,.1)}
+.vs .k{color:var(--muted);font-size:24px;font-weight:700;background:rgba(255,255,255,.02)}
+.vs .d{background:rgba(95,191,124,.05);font-weight:800}
+.vs>div:nth-last-child(-n+3){border-bottom:0}
+.note{margin-top:38px;font-size:26px;color:#d7d9dd;display:flex;gap:14px;align-items:center}
+.note b{color:var(--leaf)}
+
+/* 6 3단계 */
+.stairs{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px;align-items:end;height:720px}
+.st{border-radius:26px;padding:34px 36px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}
+.st:nth-child(1){height:500px}.st:nth-child(2){height:610px}.st:nth-child(3){height:720px}
+.st .n{font-family:var(--f-disp);font-size:22px;font-weight:600;color:var(--muted)}
+.st b{font-size:60px;font-weight:900}
+.st:nth-child(1) b{color:var(--L)}.st:nth-child(2) b{color:var(--E)}.st:nth-child(3) b{color:var(--A)}
+.st:nth-child(3){background:linear-gradient(170deg,rgba(95,191,124,.16),var(--card) 60%);box-shadow:inset 0 0 0 2px rgba(95,191,124,.5)}
+.st .role{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.st .role span{font-size:28px;line-height:1.4}
+.st .role em{font-style:normal;display:inline-block;width:76px;font-size:20px;font-weight:800;color:var(--muted)}
+.st .ex{margin-top:auto;font-size:24px;color:var(--muted);line-height:1.55;padding-top:16px;border-top:1px solid var(--line)}
+.st .ex strong{display:block;color:#d7d9dd;font-size:18px;letter-spacing:.06em;margin-bottom:4px}
+
+/* 7 점검 */
+.chk4{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:56px}
+.cq{border-radius:24px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:38px 36px 40px;display:flex;flex-direction:column;gap:18px;min-height:540px}
+.cq i{font-style:normal;font-family:var(--f-disp);font-size:68px;font-weight:800;color:var(--A);line-height:1}
+.cq b{font-size:38px;font-weight:900}
+.cq q{display:block;font-size:29px;line-height:1.5;color:#e3e5e8;quotes:"“" "”"}
+.cq .sl{margin-top:auto;display:flex;align-items:center;gap:12px;font-size:20px;color:var(--muted)}
+.cq .sl u{flex:1;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--L),var(--A));text-decoration:none}
+.tip7{margin-top:44px;font-size:28px;line-height:1.6;color:#d7d9dd}
+.tip7 b{color:var(--leaf)}
+
+/* 8 교사 역할 */
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:56px}
+.rl{display:flex;gap:26px;align-items:flex-start;border-radius:24px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:48px 44px;min-height:250px}
+.rl i{font-style:normal;flex:none;width:92px;height:92px;border-radius:26px;display:grid;place-items:center;font-size:46px;background:rgba(255,255,255,.06)}
+.rl b{display:block;font-size:40px;font-weight:900;margin-bottom:8px}
+.rl span{font-size:26px;color:var(--muted);line-height:1.55}
+
+/* 9 세 통로 */
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:48px}
+.rt{border-radius:26px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:42px 40px 44px;display:flex;flex-direction:column;gap:14px;min-height:700px}
+.rt .no{font-family:var(--f-disp);font-size:26px;font-weight:600}
+.rt:nth-child(1) .no{color:var(--L)}.rt:nth-child(2) .no{color:var(--A)}.rt:nth-child(3) .no{color:var(--E)}
+.rt b{font-size:46px;font-weight:900}
+.rt .who{font-size:20px;font-weight:800;color:#0b0d10;align-self:flex-start;border-radius:999px;padding:4px 14px;background:var(--paper)}
+.rt ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.rt li{font-size:25px;line-height:1.5;color:#d7d9dd;padding-left:22px;position:relative}
+.rt li::before{content:"";position:absolute;left:3px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.rt li strong{color:#fff}
+.rt.hl{box-shadow:inset 0 0 0 2px rgba(95,191,124,.55);background:linear-gradient(170deg,rgba(95,191,124,.12),var(--card) 55%)}
+
+/* 10 결정표 */
+.dt{width:100%;margin-top:36px;border-collapse:separate;border-spacing:0;border-radius:24px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}
+.dt th,.dt td{padding:30px 28px;text-align:left;border-bottom:1px solid var(--line);font-size:27px;line-height:1.45;vertical-align:middle}
+.dt tr:last-child td{border-bottom:0}
+.dt th{font-size:21px;color:var(--muted);font-weight:700;background:rgba(255,255,255,.03)}
+.dt td:first-child{font-weight:900;font-size:30px;white-space:nowrap}
+.dt td small{display:block;font-size:20px;color:var(--muted);margin-top:4px}
+.dt tr.a td:first-child{color:var(--A)}.dt tr.b td:first-child{color:var(--L)}.dt tr.c td:first-child{color:var(--E)}
+.dt .arrow{color:var(--leaf);font-weight:900}
+
+/* 11 1월 */
+.tl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:90px 0 80px}
+.tl::before{content:"";position:absolute;left:40px;right:40px;top:39px;height:4px;background:linear-gradient(90deg,var(--E),var(--L),var(--A));opacity:.7}
+.tl>div{position:relative;padding-right:34px}
+.tl i{display:grid;place-items:center;width:80px;height:80px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 4px var(--paper);font-style:normal;font-family:var(--f-disp);font-weight:800;font-size:26px;margin-bottom:26px;position:relative}
+.tl>div.key i{background:var(--E);color:#0b0d10;box-shadow:0 0 0 10px rgba(242,162,74,.18)}
+.tl em{display:block;font-style:normal;font-size:19px;font-weight:800;color:var(--muted);margin-bottom:6px;letter-spacing:.04em}
+.tl b{display:block;font-size:40px;font-weight:900;margin-bottom:10px}
+.tl span{font-size:25px;color:var(--muted);line-height:1.55}
+.big11{display:flex;align-items:center;gap:34px;padding:42px 46px;border-radius:26px;background:rgba(242,162,74,.08);box-shadow:inset 0 0 0 1px rgba(242,162,74,.4)}
+.big11 b{font-size:44px;font-weight:900;color:var(--E);white-space:nowrap}
+.big11 span{font-size:27px;line-height:1.55;color:#e3e5e8}
+
+/* 12~14 사례 */
+.case .head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.case .tt{font-size:54px;margin:0 0 6px}
+.case .schl{font-size:22px;color:var(--muted);margin:0}
+.case .tags{display:flex;gap:10px;margin-bottom:14px}
+.case .tags .lv{background:var(--paper);color:#0b0d10;box-shadow:none}
+.case .tags .ok{background:rgba(95,191,124,.16);box-shadow:inset 0 0 0 1px rgba(95,191,124,.5);color:#bdf0c9}
+.case .stage{flex:none;text-align:right}
+.case .stage small{display:block;font-size:17px;color:var(--muted);margin-bottom:6px}
+.case .stage b{font-size:40px;font-weight:900}
+.cgrid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:24px;margin-top:22px}
+.cbox{border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:20px 24px}
+.cbox h4{margin:0 0 12px;font-size:18px;font-weight:800;color:var(--leaf);letter-spacing:.04em}
+.flow3{display:flex;flex-direction:column;gap:8px}
+.flow3 div{display:grid;grid-template-columns:86px 1fr;gap:12px;font-size:18px;line-height:1.45;color:#d7d9dd}
+.flow3 div em{font-style:normal;font-weight:900;color:#fff;font-size:17px;padding-top:1px}
+.who4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.who4 div{border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.04);font-size:16px;color:var(--muted)}
+.who4 div b{display:block;font-size:19px;font-weight:900;margin-top:2px}
+.who4 .s b{color:var(--A)}.who4 .t b{color:var(--L)}.who4 .m b{color:var(--E)}
+.kv{display:flex;flex-direction:column;gap:9px;font-size:18px;line-height:1.45}
+.kv div{display:grid;grid-template-columns:84px 1fr;gap:10px}
+.kv em{font-style:normal;color:var(--muted);font-weight:700}
+.case{display:flex;flex-direction:column}.case .site{margin-top:22px;flex:1;min-height:300px}
+
+/* 15 도구 */
+.tk{display:grid;grid-template-columns:470px 1fr;gap:44px;margin-top:30px;align-items:start}
+.tkl{display:flex;flex-direction:column;gap:12px}
+.tkl button{display:flex;gap:16px;align-items:flex-start;text-align:left;border:0;border-radius:18px;padding:16px 20px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);opacity:.62;transition:opacity .25s,background .25s,box-shadow .25s}
+.tkl button i{font-style:normal;flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.08)}
+.tkl button b{display:block;font-size:24px;font-weight:900;margin-bottom:3px}
+.tkl button small{font-size:17px;color:var(--muted);line-height:1.45}
+.tkl button.on{opacity:1;background:rgba(111,149,240,.12);box-shadow:inset 0 0 0 2px var(--L)}
+.tk .site{height:700px}
+
+/* 16 다음 */
+.road{display:grid;grid-template-columns:repeat(3,1fr);margin:70px 0 80px;position:relative}
+.road::before{content:"";position:absolute;left:30px;right:30px;top:29px;height:3px;background:linear-gradient(90deg,var(--L),var(--E),var(--A));opacity:.6}
+.road div{position:relative;padding-right:40px}
+.road i{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--paper);font-style:normal;font-family:var(--f-disp);font-weight:600;font-size:22px;margin-bottom:22px;position:relative}
+.road b{display:block;font-size:36px;font-weight:900;margin-bottom:10px}
+.road span{font-size:24px;color:var(--muted);line-height:1.6}
+.end{display:flex;align-items:center;gap:56px;padding:44px 50px;border-radius:28px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.end img{width:230px;height:230px;border-radius:16px;background:#fff;padding:8px}
+.end h3{font-size:62px;font-weight:900;margin:0 0 10px}
+.end p{font-size:23px;color:var(--muted);margin:0;line-height:1.6}
+.end p code{font-family:var(--f-disp);font-size:19px;color:var(--paper)}
+.end .team{margin-left:auto;font-size:22px;color:var(--muted);line-height:1.8;text-align:right}
+.end .team b{color:var(--paper)}
+
+/* 조작 */
+#ctl{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:rgba(16,18,23,.82);box-shadow:inset 0 0 0 1px var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:30;opacity:.35;transition:opacity .25s}
+#ctl:hover,#ctl:focus-within{opacity:1}
+#ctl button{border:0;background:none;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;color:#d7d9dd}
+#ctl button:hover{background:rgba(255,255,255,.1)}
+#ctl button.on{background:var(--paper);color:#0b0d10}
+#ctl .pg{font-family:var(--f-disp);font-size:13px;color:var(--muted);padding:0 8px;min-width:60px;text-align:center}
+#bar{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--L),var(--E),var(--A),var(--D));z-index:31;transition:width .4s ease}
+body.edit [data-e]{outline:2px dashed rgba(158,224,106,.6);outline-offset:4px;cursor:text}
+body.edit [data-e]:focus{outline-style:solid;background:rgba(158,224,106,.06)}
+#editTip{position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:var(--leaf);color:#0b0d10;font-size:14px;font-weight:800;z-index:32;display:none}
+body.edit #editTip{display:block}
+
+/* ===== v2 추가 ===== */
+.slide[data-noclick]{cursor:default}
+.dirs{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:44px}
+.dir{display:flex;gap:28px;align-items:flex-start;border-radius:26px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:44px 46px;min-height:330px}
+.dir i{font-style:normal;flex:none;font-family:var(--f-disp);font-size:60px;font-weight:800;line-height:1;width:90px}
+.dir b{display:block;font-size:40px;font-weight:900;margin-bottom:12px}
+.dir span{font-size:27px;color:#d7d9dd;line-height:1.6}
+.chs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:36px}
+.ch{display:flex;gap:22px;align-items:center;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:26px 30px;min-height:180px}
+.ch>b{font-family:var(--f-disp);font-size:52px;font-weight:800;color:var(--L);width:84px;flex:none;text-align:center}
+.ch div b{display:block;font-size:28px;font-weight:900;margin-bottom:6px}
+.ch div span{font-size:20px;color:var(--muted);line-height:1.5}
+.ch div em{display:table;margin-top:8px;font-style:normal;font-size:15px;font-weight:800;color:#0b0d10;background:var(--paper);border-radius:999px;padding:2px 10px}
+.ch.key{background:linear-gradient(160deg,rgba(95,191,124,.14),var(--card) 60%);box-shadow:inset 0 0 0 2px rgba(95,191,124,.5)}
+.ch.key>b{color:var(--A)}
+.form4{display:flex;align-items:center;gap:14px;margin:6px 0 0;flex-wrap:wrap}
+.form4 span{font-size:22px;font-weight:800;padding:10px 20px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line)}
+.form4 i{font-style:normal;color:var(--leaf);font-size:24px}
+.cmap{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:34px}
+.cm{border-radius:26px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:32px 36px 34px}
+.cm h3{margin:0 0 18px;font-size:36px;font-weight:900;display:flex;align-items:center;gap:14px}
+.cm h3 small{font-size:18px;color:var(--muted);font-weight:700}
+.cm ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.cm li{font-size:24px;line-height:1.4;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.035);display:flex;align-items:center;gap:12px}
+.cm li small{margin-left:auto;font-size:16px;color:var(--muted);white-space:nowrap}
+.cm li.pick{background:rgba(95,191,124,.12);box-shadow:inset 0 0 0 2px rgba(95,191,124,.55);font-weight:900}
+.cm li.pick::after{content:"오늘 볼 사례";font-size:14px;font-weight:900;color:#0b0d10;background:var(--leaf);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.cmn{margin-top:26px;font-size:22px;color:var(--muted);line-height:1.6}
+/* 사례 v2 */
+.case2{padding:84px 130px 80px}
+.case2 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.case2 .tt{font-size:48px;margin:0 0 4px}
+.case2 .schl{font-size:22px;color:var(--muted);margin:0}
+.case2 .tags{display:flex;gap:10px;margin-bottom:10px}
+.case2 .tags .lv{background:var(--paper);color:#0b0d10;box-shadow:none}
+.case2 .tags .ok{background:rgba(95,191,124,.16);box-shadow:inset 0 0 0 1px rgba(95,191,124,.5);color:#bdf0c9}
+.case2 .stage{flex:none;text-align:right}
+.case2 .stage small{display:block;font-size:17px;color:var(--muted);margin-bottom:6px}
+.case2 .stage b{font-size:40px;font-weight:900}
+.cbody{display:grid;grid-template-columns:640px 1fr;gap:34px;margin-top:18px;height:712px}
+.cl{display:flex;flex-direction:column;gap:10px;min-height:0}
+.cl .cbox{border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:13px 18px}
+.cl h4{margin:0 0 8px;font-size:17px;font-weight:800;color:var(--leaf);letter-spacing:.04em}
+.cl .flow3{gap:5px}.cl .flow3 div{grid-template-columns:86px 1fr;font-size:17px;line-height:1.4}
+.cl .who4{grid-template-columns:repeat(4,1fr);gap:6px}.cl .who4 div{font-size:14px;padding:7px 9px}
+.cl .who4 div b{font-size:16px;line-height:1.3}
+.cl .kv{font-size:17px;gap:4px}
+.cl .kv div{grid-template-columns:70px 1fr}
+.dls{display:flex;flex-direction:column;gap:6px}
+.dlb{display:flex;align-items:center;gap:12px;text-decoration:none;color:#0b0d10;background:var(--paper);border-radius:12px;padding:8px 12px;font-size:17px;font-weight:800;transition:transform .15s}
+.dlb:hover{transform:translateX(4px)}
+.dlb em{font-style:normal;font-size:12px;font-weight:900;color:#fff;background:#2f6fd8;border-radius:6px;padding:3px 7px;flex:none}
+.dlb em.lnk{background:#7c3aed}
+.dlb span{flex:1;line-height:1.35}
+.dlb i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:#0b0d10;color:var(--paper);display:grid;place-items:center;font-size:15px}
+.case2 .site{height:100%}
+/* 주제 */
+.tp{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:40px}
+.tp div{display:flex;align-items:center;gap:18px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:30px 26px;font-size:28px;font-weight:900;min-height:150px}
+.tp div i{font-style:normal;font-family:var(--f-disp);font-size:24px;font-weight:600;color:var(--muted);width:44px;flex:none}
+/* 서식 */
+.fg{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px}
+.fc{display:flex;flex-direction:column;gap:12px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:24px 26px}
+.fc .top{display:flex;gap:8px;align-items:center}
+.fc .top .tag{font-size:15px}
+.fc b{font-size:25px;font-weight:900;line-height:1.35}
+.fc p{margin:0;font-size:18px;color:var(--muted);line-height:1.5;flex:1}
+.fc .dlb{font-size:17px;padding:11px 14px}
+.fnote{margin-top:24px;font-size:22px;color:#d7d9dd}
+.fnote b{color:var(--leaf)}
+/* 팀·과정 */
+.tm{display:grid;grid-template-columns:820px 1fr;gap:56px;margin-top:34px}
+.tm h4{margin:0 0 14px;font-size:22px;font-weight:900;color:var(--leaf);letter-spacing:.04em}
+.pp{display:flex;flex-direction:column;gap:12px;margin-bottom:26px}
+.pp>div{display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:center;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:14px 18px}
+.pp>div>i{font-style:normal;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;color:#0b0d10}
+.pp>div b{font-size:25px;font-weight:900}
+.pp>div b small{font-size:17px;color:var(--muted);font-weight:700;margin-left:8px}
+.pp>div span{display:block;font-size:18px;color:#d7d9dd;line-height:1.45;margin-top:2px}
+.mt{display:flex;flex-direction:column;gap:16px;position:relative}
+.mt::before{content:"";position:absolute;left:20px;top:20px;bottom:20px;width:3px;background:linear-gradient(180deg,var(--E),var(--L),var(--A));opacity:.6}
+.mt div{position:relative;padding-left:62px}
+.mt div::before{content:"";position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 4px var(--paper)}
+.mt div.f2f::before{background:var(--E);box-shadow:0 0 0 6px rgba(242,162,74,.2)}
+.mt em{font-style:normal;font-family:var(--f-disp);font-size:24px;font-weight:600}
+.mt em small{font-family:var(--f-body);font-size:17px;color:var(--muted);margin-left:10px;font-weight:700}
+.mt b{display:block;font-size:26px;font-weight:900;margin:4px 0 4px}
+.mt span{font-size:19px;color:var(--muted);line-height:1.5}
+.mtn{margin-top:18px;font-size:19px;color:var(--muted);line-height:1.55}
+/* 성과 */
+.rs{display:flex;flex-direction:column;gap:20px;margin-top:40px}
+.rs div{display:grid;grid-template-columns:96px 300px 1fr;gap:26px;align-items:center;border-radius:24px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:40px 40px}
+.rs div i{font-style:normal;font-size:44px;width:96px;height:96px;border-radius:28px;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+.rs div b{font-size:34px;font-weight:900;color:var(--A)}
+.rs div span{font-size:27px;color:#e3e5e8;line-height:1.55}
+
+/* ===== v3 키워드형 ===== */
+.kws{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.kw{display:inline-block;font-size:24px;font-weight:800;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line);color:#e9ebee;line-height:1.3}
+.kws.sm{gap:6px}.kws.sm .kw{font-size:16px;padding:4px 11px}
+.wc .kws{margin-top:auto}
+.wc b{font-size:52px}
+.q q{font-size:52px}.q small{font-size:26px}
+.dir .kws{margin-top:10px}
+.rl .kws{margin-top:10px}
+.rs div{grid-template-columns:96px 300px 1fr}
+.rs .kws .kw{font-size:22px}
+.atabs{display:flex;gap:8px;margin:14px 0 0}
+.atabs span{font-size:19px;font-weight:800;padding:9px 18px;border-radius:12px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);color:var(--dim)}
+.atabs span.on{background:var(--paper);color:#0b0d10;box-shadow:none}
+.atabs span.on::before{content:"● ";color:#2f9e5b}
+.case3{padding:76px 130px 70px}
+.case3 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.case3 .tt{font-size:52px;margin:0 0 4px}
+.case3 .schl{font-size:21px;color:var(--muted);margin:0}
+.case3 .tags{display:flex;gap:10px;margin-bottom:10px}
+.case3 .tags .lv{background:var(--paper);color:#0b0d10;box-shadow:none}
+.case3 .tags .ok{background:rgba(95,191,124,.16);box-shadow:inset 0 0 0 1px rgba(95,191,124,.5);color:#bdf0c9}
+.case3 .stage{flex:none;text-align:right}
+.case3 .stage small{display:block;font-size:17px;color:var(--muted);margin-bottom:6px}
+.case3 .stage b{font-size:40px;font-weight:900}
+.case3 .cbody{display:grid;grid-template-columns:620px 1fr;gap:32px;margin-top:18px;height:690px}
+.case3 .cl{display:flex;flex-direction:column;gap:12px;min-height:0}
+.case3 .cbox{border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:14px 18px}
+.case3 h4{margin:0 0 10px;font-size:17px;font-weight:800;color:var(--leaf);letter-spacing:.04em}
+.flowk{display:flex;flex-direction:column;gap:8px}
+.flowk>div{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start}
+.flowk em{font-style:normal;font-weight:900;font-size:17px;padding-top:4px}
+.case3 .who4{grid-template-columns:repeat(4,1fr);gap:6px}
+.case3 .who4 div{font-size:14px;padding:8px 10px}
+.case3 .who4 div b{font-size:17px;line-height:1.3}
+.case3 .kv{font-size:18px;gap:6px}
+.case3 .kv div{grid-template-columns:86px 1fr}
+.nextf{margin:auto 0 0;font-size:19px;font-weight:800;color:var(--leaf)}
+.case3 .site{height:100%}
+/* 서식 갤러리 */
+.formsl{padding:84px 130px 70px}
+.formsl .tt{font-size:52px}
+.tsub{font-size:26px;font-weight:800;color:var(--leaf);margin-left:16px;letter-spacing:0}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}
+.gc{display:flex;flex-direction:column;gap:12px;border-radius:24px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:18px}
+.gp{height:560px;border-radius:14px;overflow:hidden;background:#e9e6df;display:flex;align-items:center;justify-content:center}
+.gp img{width:100%;height:100%;object-fit:contain;background:#fff}
+.gp img.doc{object-fit:cover;object-position:top}
+.gp .strip{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;height:100%;padding:6px;background:#d9d6cf}
+.gp .strip img{object-fit:cover;object-position:top;border-radius:8px}
+.gp.list{flex-direction:column;gap:16px;padding:26px;background:#f6f3ec;align-items:stretch;justify-content:center}
+.mini{background:#fff;border-radius:12px;padding:30px 24px;box-shadow:0 6px 20px -10px rgba(0,0,0,.4);color:#1b1e24;display:flex;flex-direction:column;gap:10px}
+.mini .tag{align-self:flex-start;background:#e8f1ff;color:#2f6fd8;box-shadow:none}
+.mini b{font-size:24px}
+.gt{display:flex;align-items:center;gap:10px}
+.gt b{font-size:22px;font-weight:900;line-height:1.3}
+.dlb.big{font-size:20px;padding:14px 16px;border-radius:14px}
+.dlb.big i{width:34px;height:34px;font-size:17px}
+.paper{width:100%;height:100%;background:#fff;color:#222;padding:34px 34px;font-family:"Malgun Gothic","Noto Sans KR",sans-serif;overflow:hidden}
+.paper h5{margin:0 0 6px;font-size:22px;font-weight:900;text-align:center;border-bottom:3px double #333;padding-bottom:12px}
+.paper .org{text-align:right;font-size:14px;color:#555;margin:6px 0 14px}
+.paper p{margin:0 0 6px;font-size:16px;line-height:1.5;color:#333;padding-left:14px}
+.paper p.h{font-weight:900;color:#111;padding-left:0;margin-top:12px;font-size:17px}
+/* AI */
+.ai{display:grid;grid-template-columns:1fr 760px;gap:44px;margin-top:30px}
+.aist{display:flex;flex-direction:column;gap:16px}
+.aist>div{border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:20px 24px;display:grid;grid-template-columns:52px 1fr;column-gap:16px;align-items:center}
+.aist>div>i{grid-row:span 2;font-style:normal;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-disp);font-size:22px;font-weight:800;background:var(--leaf);color:#0b0d10}
+.aist>div>b{font-size:28px;font-weight:900}
+.aist .kws .kw{font-size:19px;padding:6px 14px}
+.prompt{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.prompt p{margin:0;font-size:21px;font-weight:700;background:#f6f1e6;color:#1b1e24;border-radius:12px 12px 12px 4px;padding:10px 16px}
+.prompt u{text-decoration:none;background:#fde68a;border-radius:4px;padding:0 4px}
+.aiimg{display:flex;flex-direction:column;gap:20px}
+.ph{flex:1;border-radius:20px;border:3px dashed rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);min-height:300px}
+.ph b{font-size:26px;color:#d7d9dd}.ph span{font-size:20px}
+/* 매트릭스 */
+.mx{width:100%;margin-top:22px;border-collapse:separate;border-spacing:10px}
+.mx th{font-size:22px;font-weight:900;text-align:left;padding:8px 14px}
+.mx th.lvE{color:var(--L)}.mx th.lvM{color:var(--A)}.mx th.lvH{color:var(--E)}
+.mx tr th:first-child{width:200px;font-size:24px;color:#fff;background:rgba(255,255,255,.05);border-radius:14px;padding:18px}
+.mx td{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:12px 14px;vertical-align:middle}
+.mx td span{display:inline-block;font-size:19px;font-weight:700;margin:3px 6px 3px 0;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.05);color:#d7d9dd}
+.mx td span b.pick{color:#0b0d10}
+.mx td span:has(b.pick){background:var(--leaf)}
+.form4 small{font-size:20px;color:var(--muted);margin-left:10px}
+.tkh{margin:10px 0 0;font-size:18px;color:var(--leaf);font-weight:800}
+.vs>div{font-size:30px}
+.st .ex{font-size:25px}
+.mt b{font-size:28px}.mt span{font-size:20px}
+.mtn{font-size:21px}
+
+/* v3 보정 */
+.rs .kws{display:flex !important;grid-template-columns:none !important;padding:0 !important;background:none !important;box-shadow:none !important;border-radius:0 !important;gap:10px}
+.rs>div{padding:34px 44px}
+.rs .kws .kw{font-size:24px}
+.qs{margin-top:90px}.q{min-height:460px;display:flex;flex-direction:column;justify-content:center}
+.q q{font-size:60px}.q small{font-size:28px}
+.conc{margin-top:70px;padding:36px 44px}.conc b{font-size:40px}.conc span{font-size:30px}
+.cmp th,.cmp td{padding:38px 26px}.cmp{font-size:27px}
+.lead4 div{padding:26px 0}
+.dir{min-height:330px;align-items:center}.dir b{font-size:46px}.dir .kw{font-size:26px}
+.ch{min-height:230px}.ch div b{font-size:32px}.ch div span{font-size:22px}.ch>b{font-size:60px}
+.rl{min-height:320px;align-items:center}.rl b{font-size:46px}.rl .kw{font-size:26px}
+.tl{margin:120px 0 110px}.tl b{font-size:44px}.tl span{font-size:27px}
+.big11{padding:50px 50px}.big11 b{font-size:50px}.big11 span{font-size:30px}
+.mx th{font-size:26px}.mx tr th:first-child{font-size:27px;padding:18px 20px}.mx td{padding:12px 16px}.mx td span{font-size:22px;padding:7px 14px}
+.road{margin:100px 0 100px}.road b{font-size:40px}.road span{font-size:27px}
+.end{padding:56px 60px}.end img{width:260px;height:260px}.end h3{font-size:70px}
+.tp{gap:24px;margin-top:60px}.tp div{min-height:190px;font-size:32px}
+.wc{min-height:620px}.wc b{font-size:56px}
+.vs>div{padding:40px 34px}
+.fg{gap:24px}.fc{padding:30px 28px;gap:16px}.fc b{font-size:28px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="editTip">편집 모드 · 글자를 눌러 고치세요 (끝나면 E 또는 ✎ 버튼)</div>
+<div id="viewport"><div id="stage">
+<section class="slide " id="s1" data-title="표지">
+  <div class="in1">
+    <p class="kick" data-s="1" data-e="c-kick">2026 영양·식생활 교육 연구단 · 학생주도 분과</p>
+    <h1 class="brand" data-s="1">LEAD<br>PROJECT</h1>
+    <p class="ko" data-s="2" data-e="c-ko">학생주도 영양·식생활교육,<br>LEAD 길라잡이로 시작하기</p>
+    <p class="sub" data-s="2" data-e="c-sub">2022 개정 교육과정 속 운영 사례<br>+ 바로 쓰는 업무서식 웹앱</p>
+    <div data-s="3"><button class="demo" data-tab="team"><i>↗</i>길라잡이 열기</button></div>
+    <p class="meta" data-s="3" data-e="c-meta">2026. 12. 14. 서울대학교 시흥캠퍼스<br>팀장 김소리(동탄중앙고) 외 연구위원 5명</p>
+  </div>
+  <div class="site shot" data-s="2"><div class="bar"><b></b><b></b><b></b><span class="url">thfl4811-maker.github.io/nutrition-archive/lead-guide</span></div><div class="win"><img src="present/team.jpg" alt="LEAD 길라잡이 첫 화면"></div></div>
+</section>
+<section class="slide " id="s2" data-title="연구진"><p class="kick" data-s="1">TEAM</p><h2 class="tt" data-s="1" data-e="t2">연구진 · 분과 협의회</h2>
+  <div class="tm">
+    <div data-s="2">
+      <h4>집필진</h4>
+      <div class="pp">
+        <div><i style="background:var(--L)">김</i><div><b>김소리<small>팀장 · 동탄중앙고</small></b><span>총괄 · 웹 길라잡이 개발 · 중·고 사례</span></div></div>
+        <div><i style="background:var(--L)">김</i><div><b>김영주<small>삼현초</small></b><span>초등 사례</span></div></div>
+        <div><i style="background:var(--L)">오</i><div><b>오세영<small>안산부곡초</small></b><span>고등 사례 (자율·자치 · 동아리 · 진로)</span></div></div>
+      </div>
+      <h4>검토진</h4>
+      <div class="pp" style="margin-bottom:0">
+        <div><i style="background:var(--A)">이</i><div><b>이승용<small>교감 · 고삼초</small></b><span>관리자 검토 (운영 체계 · 결재 · 예산) · 초등 자문</span></div></div>
+        <div><i style="background:var(--A)">성</i><div><b>성열호<small>교사(과학) · 신한고</small></b><span>교과 연계 검토 · 고등 자문</span></div></div>
+        <div><i style="background:var(--A)">이</i><div><b>이주연<small>의정부호동초</small></b><span>중학교 사례 검토</span></div></div>
+      </div>
+    </div>
+    <div data-s="3">
+      <h4>분과 협의회 · 대면 1 · 원격 3</h4>
+      <div class="mt">
+        <div class="f2f"><em>6. 30.<small>대면 · 북부청사</small></em><b>구조 · 사례 양식</b><span>v7 원고 · 템플릿 · 주제 분류 · 창체 용어</span></div>
+        <div><em>10. 20.<small>구글미트</small></em><b>운영 방향 재설정</b><span>원고 공유 · 표준 양식 · 수록 범위 · 담당</span></div>
+        <div><em>11. 6.<small>zoom</small></em><b>사례 취합 · 웹 시안</b><span>서식 통일 · 다운로드 · 용어 · 성취기준 검토</span></div>
+        <div><em>11. 10.<small>zoom</small></em><b>사례 서식 확정</b><span>중학교 보강 · 학교급별 서식</span></div>
+      </div>
+      <p class="mtn">수시 검토: 단체 대화방 · 공유 드라이브<br>검수 순서: 종이 원고 → 웹 반영</p>
+    </div>
+  </div>
+</section>
+<section class="slide " id="s3" data-title="정책 배경"><p class="kick" data-s="1">WHY NOW</p><h2 class="tt" data-s="1" data-e="t3">정책 배경</h2>
+  <div class="why3">
+    <div class="wc" data-s="2"><span class="src2">2022 개정 교육과정</span><b>학습자 주도성</b><div class="kws"><span class="kw ">Student Agency</span><span class="kw ">안전·건강 교육</span><span class="kw ">범교과 학습 주제</span></div></div>
+    <div class="wc" data-s="3"><span class="src2">경기도교육청 영양·식생활교육 계획</span><b>학생주도 · 실천</b><div class="kws"><span class="kw ">학생자치 연계</span><span class="kw ">급식 운영 참여</span><span class="kw ">실천 중심</span></div></div>
+    <div class="wc" data-s="4"><span class="src2">「학교급식법」 제13조</span><b>식생활 교육·지도</b><div class="kws"><span class="kw ">식습관</span><span class="kw ">식량 생산·소비</span><span class="kw ">전통 식문화</span><span class="kw ">계획서 ‘관련’ 근거</span></div></div>
+  </div>
+</section>
+<section class="slide " id="s4" data-title="현장의 고민"><p class="kick" data-s="1">REAL QUESTIONS</p><h2 class="tt" data-s="1" data-e="t4">현장의 고민</h2>
+  <div class="qs">
+    <div class="q" data-s="2"><i>Q1</i><q>참여 vs 주도?</q><small>경계 모호</small></div>
+    <div class="q" data-s="3"><i>Q2</i><q>어디에 편성?</q><small>교과 · 창체 · 학교자율시간</small></div>
+    <div class="q" data-s="4"><i>Q3</i><q>계획서 · 사례?</q><small>절차 · 서식 · 실제 사례 부재</small></div>
+  </div>
+  <div class="conc" data-s="5"><b>결과</b><span>교육과정 밖 <strong style="color:#fff">일회성 행사</strong> → LEAD 길라잡이로 해결</span></div>
+</section>
+<section class="slide " id="s5" data-title="LEAD 비전"><p class="kick" data-s="1">VISION</p><h2 class="tt" data-s="1" data-e="t5">학생이 주도하고, 교사가 안내</h2>
+  <div class="vis">
+    <div data-s="2">
+      <div class="lead4">
+        <div><b style="color:var(--L)">L</b><span>Learning</span><small>배우고</small></div>
+        <div><b style="color:var(--E)">E</b><span>Eating</span><small>먹고</small></div>
+        <div><b style="color:var(--A)">A</b><span>Acting</span><small>실천하고</small></div>
+        <div><b style="color:var(--D)">D</b><span>Developing</span><small>성장</small></div>
+      </div>
+    </div>
+    <div data-s="3">
+      <table class="cmp">
+        <tr><th></th><th>2025 길라잡이</th><th class="new">2026 LEAD 길라잡이</th></tr>
+        <tr><td>교육과정</td><td class="old">학생자치 중심</td><td class="new">2022 개정 · 전 영역</td></tr>
+        <tr><td>학생주도성</td><td class="old">참여 중심</td><td class="new">3단계 모델</td></tr>
+        <tr><td>운영 영역</td><td class="old">자치회 · 동아리</td><td class="new">교과 + 창체 + 학교자율시간</td></tr>
+        <tr><td>자료 형태</td><td class="old">절차 안내</td><td class="new">절차 + 사례 + 서식 · 웹</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+<section class="slide " id="s6" data-title="운영 방향"><p class="kick" data-s="1">DIRECTIONS</p><h2 class="tt" data-s="1" data-e="t6">네 가지 운영 방향</h2><div class="dirs"><div class="dir" data-s="2"><i style="color:var(--L)">01</i><div><b>교육과정</b><div class="kws"><span class="kw ">창체 3개 영역</span><span class="kw ">학교자율시간</span><span class="kw ">교과 연계</span><span class="kw ">편성 절차</span></div></div></div><div class="dir" data-s="2"><i style="color:var(--E)">02</i><div><b>학생주도</b><div class="kws"><span class="kw ">주도성 3단계</span><span class="kw ">교사 역할</span><span class="kw ">기획·실행·성찰</span></div></div></div><div class="dir" data-s="3"><i style="color:var(--A)">03</i><div><b>사례·서식</b><div class="kws"><span class="kw ">초·중·고 실제 사례</span><span class="kw ">같은 양식</span><span class="kw ">○○학교 서식(hwpx)</span></div></div></div><div class="dir" data-s="3"><i style="color:var(--D)">04</i><div><b>공유·확산</b><div class="kws"><span class="kw ">웹 길라잡이</span><span class="kw ">서식 다운로드</span><span class="kw ">교육과정 도우미</span></div></div></div></div></section>
+<section class="slide " id="s7" data-title="길라잡이 구성"><p class="kick" data-s="1">GUIDE MAP</p><h2 class="tt" data-s="1" data-e="t7">길라잡이 9개 장</h2><div class="chs" data-s="2"><div class="ch"><b>Ⅰ</b><div><b>분과 활동 개요</b><span>비전 · 2025 비교</span></div></div><div class="ch"><b>Ⅱ</b><div><b>용어 해설</b><span>창체 · 교육과정 용어</span></div></div><div class="ch key"><b>Ⅲ</b><div><b>학생주도성</b><span>참여·주도 · 3단계 · 교사 역할</span><em>PART 1</em></div></div><div class="ch key"><b>Ⅳ</b><div><b>2022 개정 교육과정</b><span>성취기준 · 반영 경로 · 법령</span><em>PART 2</em></div></div><div class="ch"><b>Ⅴ</b><div><b>연간 운영 흐름도</b><span>영역별 월별 일정</span></div></div><div class="ch key"><b>Ⅵ</b><div><b>영역별 실제 사례</b><span>초·중·고 · 웹 ‘운영 사례’</span><em>PART 3</em></div></div><div class="ch"><b>Ⅶ</b><div><b>수업·활동 설계</b><span>깊이 있는 수업 흐름도</span></div></div><div class="ch"><b>Ⅷ</b><div><b>학교생활기록부</b><span>영역 구조 · 입력 주체</span></div></div><div class="ch"><b>Ⅸ</b><div><b>현장 Q&amp;A</b><span>자주 묻는 질문</span></div></div></div></section>
+<section class="slide " id="s8" data-title="참여와 주도"><p class="kick" data-s="1"><em>PART 1</em>AGENCY</p><h2 class="tt" data-s="1" data-e="t8">학생 참여 vs 학생 주도</h2>
+  <div class="vs" data-s="2">
+    <div class="k"></div><div class="h p">학생 참여</div><div class="h d">학생 주도</div>
+    <div class="k">기획 주체</div><div>교사</div><div class="d">학생</div>
+    <div class="k">학생 역할</div><div>참여 · 의견 제공</div><div class="d">문제 발굴 · 기획 · 실행 · 성찰</div>
+    <div class="k">교사 역할</div><div>진행 · 관리</div><div class="d">허용 · 안내 · 지원</div>
+    <div class="k">예시</div><div>영양교사 주관 캠페인</div><div class="d">교육급식부 희망급식의 날 기획</div>
+  </div>
+  <p class="note" data-s="3"><b>※</b><span>옳고 그름 X · <b>스펙트럼</b> (학교급 · 활동 성격 · 학생 경험)</span></p>
+</section>
+<section class="slide " id="s9" data-title="3단계 모델"><p class="kick" data-s="1"><em>PART 1</em>3 STEPS</p><h2 class="tt" data-s="1"><span data-e="t9">학생주도성 3단계 모델</span> <span class="tag self" style="vertical-align:middle;margin-left:14px;font-size:22px;padding:6px 16px">연구단 자체 분류</span></h2>
+  <div class="stairs">
+    <div class="st" data-s="2"><span class="n">STEP 1</span><b>참여형</b>
+      <div class="role"><span><em>교사</em>기획·진행</span><span><em>학생</em>참여</span></div>
+      <p class="ex"><strong>적용</strong>초등 저학년 첫 활동 · 캠페인 시작</p></div>
+    <div class="st" data-s="3"><span class="n">STEP 2</span><b>실천형</b>
+      <div class="role"><span><em>교사</em>조력·지원</span><span><em>학생</em>선택·실천</span></div>
+      <p class="ex"><strong>적용</strong>희망급식 투표 · 급식 약속 토론</p></div>
+    <div class="st" data-s="4"><span class="n">STEP 3</span><b>주도형</b>
+      <div class="role"><span><em>교사</em>허용·안내</span><span><em>학생</em>기획·실행·평가</span></div>
+      <p class="ex"><strong>적용</strong>교육급식부 운영 · 식단공모제 기획</p></div>
+  </div>
+  <p class="src">길라잡이 Ⅲ-3 · 판단 기준: 의제 발굴 · 기획 · 실행 · 평가·성찰을 누가 맡았나</p>
+</section>
+<section class="slide " id="s10" data-title="교사의 역할"><p class="kick" data-s="1"><em>PART 1</em>TEACHER</p><h2 class="tt" data-s="1" data-e="t10">교사의 역할</h2><div class="roles"><div class="rl" data-s="2"><i>🌱</i><div><b>환경 조성자</b><div class="kws"><span class="kw ">의견 제안</span><span class="kw ">시도 허용</span><span class="kw ">안전한 분위기</span></div></div></div><div class="rl" data-s="3"><i>🔗</i><div><b>자원 연결자</b><div class="kws"><span class="kw ">정보</span><span class="kw ">예산</span><span class="kw ">공간</span><span class="kw ">협력자</span></div></div></div><div class="rl" data-s="4"><i>🧭</i><div><b>경계 설정자</b><div class="kws"><span class="kw ">학생 결정 범위</span><span class="kw ">위생 · 안전 · 예산</span></div></div></div><div class="rl" data-s="5"><i>💬</i><div><b>성찰 촉진자</b><div class="kws"><span class="kw ">잘된 점</span><span class="kw ">아쉬운 점</span><span class="kw ">다음 계획</span></div></div></div></div><p class="src">길라잡이 Ⅲ-5</p></section>
+<section class="slide " id="s11" data-title="교육과정 연계 교육활동"><p class="kick" data-s="1"><em>PART 2</em>CURRICULUM</p><h2 class="tt" data-s="1" data-e="t11">교육과정 연계 교육활동 · 3개 영역</h2><div class="routes"><div class="rt" data-s="2"><span class="no">01</span><b>교과 연계</b><span class="who">교과 교사 협력</span><ul><li><strong>성취기준</strong> 연계</li><li>교과 시수 안</li><li>영양교사: 자료 지원 · 공동 수업</li><li>세특: 교과 담당 교사</li></ul></div><div class="rt hl" data-s="3"><span class="no">02</span><b>창의적 체험활동</b><span class="who">영양교사 직접 운영</span><ul><li><strong>자율·자치 · 동아리 · 진로</strong></li><li>2026 중3·고3: 2015 개정(봉사 포함)</li><li>시수 편성 → 내부결재 → 운영</li><li>특기사항 기록</li></ul></div><div class="rt" data-s="4"><span class="no">03</span><b>학교자율시간</b><span class="who">과목 · 활동 개설</span><ul><li>초3~6 · 중학교</li><li>고등: <strong>학교주도 활동 시간</strong></li><li>초등 활동: 학운위 심의</li><li>과목: 교육감 승인 · <strong>전년도 8. 31.</strong>(경기 초등)</li></ul></div></div><p class="src">길라잡이 Ⅳ-1·Ⅳ-3 · 교육부 고시 제2022-33호</p></section>
+<section class="slide " id="s12" data-title="영역별 결재·예산·생기부"><p class="kick" data-s="1"><em>PART 2</em>DECIDE</p><h2 class="tt" data-s="1" data-e="t12">영역별 결재선 · 예산 · 생기부</h2>
+  <table class="dt" data-s="2">
+    <tr><th>운영 영역</th><th>결재선</th><th>예산 계정</th><th>생기부 기록</th><th>대표 활동</th></tr>
+    <tr class="b"><td>교과 연계</td><td>교육과정부<small>교과 담당 협의</small></td><td>교수·학습 활동비</td><td>교과학습 발달상황</td><td>성취기준 연계 협력 수업</td></tr>
+    <tr class="a"><td>창체 · 자율·자치</td><td>학생활동 담당부서</td><td>학생교육 활동비</td><td>자율·자치활동<small>담임 500자</small></td><td>희망급식의 날 · 대토론회</td></tr>
+    <tr class="a"><td>창체 · 동아리</td><td>학생활동 담당부서</td><td>학생교육 활동비</td><td>동아리활동<small>담당교사 500자</small></td><td>탄소중립 캠페인 · 식단공모제</td></tr>
+    <tr class="c"><td>학교자율시간</td><td>교육과정부<small>교육과정위원회</small></td><td>교육과정 운영비</td><td>교과학습 발달상황<small>과목 기준</small></td><td>식생활 탐구 과목</td></tr>
+  </table>
+  <p class="src">길라잡이 Ⅳ-5 · 학교별 상이 → 예시</p>
+</section>
+<section class="slide " id="s13" data-title="연간 일정"><p class="kick" data-s="1"><em>PART 2</em>ANNUAL PLAN</p><h2 class="tt" data-s="1" data-e="t13">학생주도 영양·식생활교육 연간 일정</h2>
+  <div class="tl" data-s="2">
+    <div><i>8.31</i><em>전 학년도</em><b>과목 승인 신청</b><span>학교자율시간 과목 · 경기 초등</span></div>
+    <div class="key"><i>1월</i><em>핵심</em><b>편성 요청</b><span>교육과정부장 · 영역 · 시수</span></div>
+    <div><i>2월</i><em>새 학년 준비</em><b>편성 완료</b><span>학교교육과정 반영 · 연간 계획</span></div>
+    <div><i>3월~</i><em>새 학년</em><b>운영 · 기록</b><span>내부결재 → 운영 → 생기부</span></div>
+  </div>
+  <div class="big11" data-s="3"><b>12월 → 1월</b><span>내년 활동 = <strong style="color:#fff">1월 편성 요청</strong>부터 · 영역별 월별 흐름: 길라잡이 Ⅴ장</span></div>
+</section>
+<section class="slide " id="s14" data-title="교육과정 영역별 실제 사례"><p class="kick" data-s="1"><em>PART 3</em>CASES</p><h2 class="tt" data-s="1" data-e="t14">교육과정 영역별 실제 사례</h2>
+  <div class="form4" data-s="1"><span>개요</span><i>→</i><span>운영 흐름도</span><i>→</i><span>계획서</span><i>→</i><span>실천사례</span><small>모든 사례 같은 양식</small></div>
+  <table class="mx" data-s="2"><tr><th></th><th class="lvE">초등학교</th><th class="lvM">중학교</th><th class="lvH">고등학교</th></tr><tr><th>자율·자치</th><td><span><b class="pick">사계절 프로젝트</b></span><span>지구사랑 저탄소</span><span>저탄소 삼행시 공모전</span></td><td><span>급식OMT</span><span>급식모니터링</span><span>겨울 텀블러 캠페인</span></td><td><span>아침먹기캠페인</span><span>우리들이 정한 식단</span><span>잔반 그래프</span></td></tr><tr><th>동아리</th><td><span>학교급식 이해 동아리</span><span>지속가능한 식생활 동아리</span></td><td><span><b class="pick">푸드몽 (식품 진로)</b></span></td><td><span>조리과학반</span><span>소작농 동아리</span></td></tr><tr><th>진로</th><td><span>먹거리에서 발견하는 나의 꿈</span></td><td><span>—</span></td><td><span>요리아이디어 발표회</span><span>직업인 인터뷰</span></td></tr><tr><th>학교자율시간</th><td><span>EAT 프로젝트 (5학년)</span></td><td><span>—</span></td><td><span><b class="pick">SLAT-EAT</b></span></td></tr><tr><th>교과 연계</th><td><span>오늘은 채식 요일</span><span>세상에서 가장 슬픈 괴물</span></td><td><span>식품포장지 콜라주 (가정)</span></td><td><span>비건? 비긴!</span><span>AI Know, ESG!</span><span>비전캠프 (통합과학2)</span></td></tr></table>
+  <p class="src">초록 = 오늘 볼 사례 · 고등 실제 운영 중심, 초·중 자율시간·교과 연계는 문헌 기반</p>
+</section>
+<section class="slide case3" id="s15" data-title="사례 · 초등학교" data-noclick>
+  <div class="head" data-s="1">
+    <div>
+      <p class="kick"><em>PART 3</em>CASE · ELEMENTARY</p>
+      <div class="tags"><span class="tag lv">초등학교</span><span class="tag ok">현장 운영</span></div>
+      <h2 class="tt" data-e="s15-tt">사계절 프로젝트</h2>
+      <p class="schl">음식물쓰레기 줄이기 · 고양 덕은한강초 · 상탄초</p>
+    </div>
+    <div class="stage"><small>3단계 모델</small><b style="color:var(--L)" data-e="s15-st">참여형 → 실천형</b></div>
+  </div>
+  <div data-s="1"><div class="atabs"><span class="">교과 연계</span><span class="on">자율·자치</span><span class="">동아리</span><span class="">진로</span><span class="">학교자율시간</span></div></div>
+  <div class="cbody">
+    <div class="cl" data-s="2">
+      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>준비</em><div class="kws sm"><span class="kw ">계획 · 물품</span><span class="kw ">포스터 홍보</span><span class="kw ">전직원 협조 쪽지</span></div></div><div><em>진행</em><div class="kws sm"><span class="kw ">남김없이 먹기</span><span class="kw ">계절 스티커</span><span class="kw ">전교생 공동 작품</span></div></div><div><em>진행 후</em><div class="kws sm"><span class="kw ">결과물 게시</span><span class="kw ">지속 독려</span></div></div></div></div>
+      <div class="cbox"><h4>주도성 점검</h4><div class="who4"><div class="t">의제<b>교사</b></div><div class="t">기획<b>교사</b></div><div class="m">실행<b>전교생+자치회</b></div><div class="t">성찰<b>교사</b></div></div></div>
+      <div class="cbox"><h4>교육과정 연결</h4><div class="kv"><div><em>영역</em><span>창체 자율·자치활동</span></div><div><em>생기부</em><span>자율·자치 특기사항</span></div><div><em>성취기준</em><span>[6실02-04] · [4도04-02]</span></div></div></div>
+      <p class="nextf">→ 다음 장: 업무서식 미리보기 · 내려받기</p>
+    </div>
+    <div class="site" data-s="2" data-hash="case-e-seasons"><div class="bar"><b></b><b></b><b></b><span class="url">LEAD 길라잡이 › 운영 사례 › 사계절 프로젝트</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab="case-e-seasons"><i>↗</i>새 탭</button></div><div class="win"><img src="present/case-e-seasons.jpg" alt="사계절 프로젝트 사례 화면"><iframe title="사계절 프로젝트" loading="lazy"></iframe></div></div>
+  </div></section>
+<section class="slide formsl" id="s16" data-title="서식 · 초등학교" data-noclick><p class="kick" data-s="1"><em>PART 3</em>FORMS · 초등학교</p><h2 class="tt" data-s="1">사계절 프로젝트 <span class="tsub">업무서식 · 누르면 내려받기</span></h2><div class="gal" data-s="2"><div class="gc" data-s="2"><div class="gp"><div class="paper"><h5>2025 탄소중립(잔반줄이기) 영양캠페인 계획</h5><p class="org">○○학교 식생활교육관</p><p class="h">1. 관련</p><p class="">가. 학교급식 기본방향</p><p class="">나. 학교급식 운영계획</p><p class="h">2. 필요성</p><p class="">가. 음식물쓰레기 증가</p><p class="">나. 기후변화 대응</p><p class="h">3. 세부 계획</p><p class="">기간 4.~11. · 대상 1~6학년</p><p class="">봄 · 여름 · 가을 · 겨울 스티커 작품</p><p class="h">4. 기대 효과</p></div></div><div class="gt"><span class="tag">계획서</span><b>운영 계획서</b></div><a class="dlb big" href="https://drive.usercontent.google.com/download?id=1KQ5BmU1iqhuGC2ngtfuRhjq4S63PSWmr&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>한글 파일 내려받기</span><i>↓</i></a></div><div class="gc" data-s="2"><div class="gp"><img class="wide" src="present/fm-s0.jpg" alt="" loading="lazy"></div><div class="gt"><span class="tag">안내문</span><b>전직원 협조 쪽지 · 포스터</b></div><a class="dlb big" href="https://drive.usercontent.google.com/download?id=1PaNizK4ZVFYRZE63e7uBDC80W6OP_JM0&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>한글 파일 내려받기</span><i>↓</i></a></div><div class="gc" data-s="2"><div class="gp"><img class="wide" src="present/fm-s2.jpg" alt="" loading="lazy"></div><div class="gt"><span class="tag">템플릿</span><b>계절 배경 포스터</b></div><a class="dlb" href="https://link24.kr/Edtygi6" target="_blank" rel="noopener"><em class="lnk">템플릿</em><span>미리캔버스에서 편집</span><i>↗</i></a></div></div></section>
+<section class="slide case3" id="s17" data-title="사례 · 중학교" data-noclick>
+  <div class="head" data-s="1">
+    <div>
+      <p class="kick"><em>PART 3</em>CASE · MIDDLE</p>
+      <div class="tags"><span class="tag lv">중학교</span><span class="tag ok">현장 운영</span></div>
+      <h2 class="tt" data-e="s17-tt">식품 진로 동아리 「푸드몽」</h2>
+      <p class="schl">푸드 체인지 메이커 · 고양 원흥중 · 1학년 · 연간 34시간</p>
+    </div>
+    <div class="stage"><small>3단계 모델</small><b style="color:var(--E)" data-e="s17-st">실천형</b></div>
+  </div>
+  <div data-s="1"><div class="atabs"><span class="">교과 연계</span><span class="">자율·자치</span><span class="on">동아리</span><span class="">진로</span><span class="">학교자율시간</span></div></div>
+  <div class="cbody">
+    <div class="cl" data-s="2">
+      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>준비</em><div class="kws sm"><span class="kw ">동아리 조직</span><span class="kw ">급식실 탐방</span><span class="kw ">위생·안전교육</span></div></div><div><em>진행</em><div class="kws sm"><span class="kw ">급식 쿠키</span><span class="kw ">저탄소 식단</span><span class="kw ">직업 카드 · AI 인터뷰</span><span class="kw ">발효음식 · 소울푸드</span></div></div><div><em>진행 후</em><div class="kws sm"><span class="kw ">진로 탐험 여권</span><span class="kw ">축제 공유</span><span class="kw ">진로 계획</span></div></div></div></div>
+      <div class="cbox"><h4>주도성 점검</h4><div class="who4"><div class="t">의제<b>교사</b></div><div class="m">기획<b>교사+학생 역할</b></div><div class="s">실행<b>학생 실습</b></div><div class="s">성찰<b>학생 포트폴리오</b></div></div></div>
+      <div class="cbox"><h4>교육과정 연결</h4><div class="kv"><div><em>영역</em><span>창체 동아리활동 (진로 연계)</span></div><div><em>생기부</em><span>동아리 특기사항 (담당교사 500자)</span></div><div><em>범교과</em><span>진로 · 환경·지속가능발전</span></div></div></div>
+      <p class="nextf">→ 다음 장: 업무서식 미리보기 · 내려받기</p>
+    </div>
+    <div class="site" data-s="2" data-hash="case-m-foodmong"><div class="bar"><b></b><b></b><b></b><span class="url">LEAD 길라잡이 › 운영 사례 › 식품 진로 동아리 「푸드몽」</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab="case-m-foodmong"><i>↗</i>새 탭</button></div><div class="win"><img src="present/case-m-foodmong.jpg" alt="식품 진로 동아리 「푸드몽」 사례 화면"><iframe title="식품 진로 동아리 「푸드몽」" loading="lazy"></iframe></div></div>
+  </div></section>
+<section class="slide formsl" id="s18" data-title="서식 · 중학교" data-noclick><p class="kick" data-s="1"><em>PART 3</em>FORMS · 중학교</p><h2 class="tt" data-s="1">식품 진로 동아리 「푸드몽」 <span class="tsub">업무서식 · 누르면 내려받기</span></h2><div class="gal" data-s="2"><div class="gc" data-s="2"><div class="gp"><div class="paper"><h5>식품 진로 동아리 「푸드몽」 운영 계획</h5><p class="org">○○학교 식생활교육관</p><p class="h">Ⅰ. 관련</p><p class="">2026 경기교육 기본계획</p><p class="">2026 영양·식생활 교육 정책 기본 계획</p><p class="h">Ⅱ. 목적</p><p class="">식품 관찰 · 조리 실습 · 영양</p><p class="">식품 관련 직업 → 진로 탐색</p><p class="h">Ⅲ. 세부 계획</p><p class="">대상 1학년 · 3~12월 · 연간 34시간</p><p class="">장소 가사실 · 급식실</p></div></div><div class="gt"><span class="tag">계획서</span><b>운영 계획서</b></div><a class="dlb big" href="https://drive.usercontent.google.com/download?id=1V_yPT5Gl_EqtlB43L4xz8-hJjuLsbXOy&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>한글 파일 내려받기</span><i>↓</i></a></div><div class="gc" data-s="2"><div class="gp"><div class="strip"><img class="" src="present/fm-f0.jpg" alt="" loading="lazy"><img class="" src="present/fm-f2.jpg" alt="" loading="lazy"></div></div><div class="gt"><span class="tag">교육자료</span><b>활동지 (송편 · 사과파이 등)</b></div><a class="dlb big" href="https://drive.usercontent.google.com/download?id=1UYGZ2Sl-KAis-hTHNtL3NPe-SWYN3UZX&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>활동지·카드 7종 내려받기</span><i>↓</i></a></div><div class="gc" data-s="2"><div class="gp"><img class="wide" src="present/fm-f5.jpg" alt="" loading="lazy"></div><div class="gt"><span class="tag">교육자료</span><b>푸드 커리어 직업 카드</b></div><a class="dlb big" href="https://drive.usercontent.google.com/download?id=1UYGZ2Sl-KAis-hTHNtL3NPe-SWYN3UZX&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>활동지·카드 7종 내려받기</span><i>↓</i></a></div></div></section>
+<section class="slide " id="s18b" data-title="AI로 우리 학교 자료 만들기"><p class="kick" data-s="1"><em>PART 3</em>AI TIP</p><h2 class="tt" data-s="1" data-e="t18b">AI로 우리 학교 맞춤 자료 만들기</h2>
+  <div class="ai">
+    <div class="aist">
+      <div data-s="2"><i>1</i><b>원본 준비</b><div class="kws"><span class="kw ">길라잡이 활동지 · 포스터</span><span class="kw ">이미지 · PDF 저장</span></div></div>
+      <div data-s="2"><i>2</i><b>AI에 올리기</b><div class="kws"><span class="kw ">ChatGPT</span><span class="kw ">Gemini</span><span class="kw ">이미지 첨부</span></div></div>
+      <div data-s="3"><i>3</i><b>요청 문구</b>
+        <div class="prompt">
+          <p>“이 활동지를 <u>○○중학교 1학년</u>용으로 바꿔 줘.”</p>
+          <p>“우리 학교 <u>이번 달 급식 메뉴</u>로 바꿔 줘.”</p>
+          <p>“글자는 크게, <u>A4 세로</u>로 정리해 줘.”</p>
+        </div></div>
+      <div data-s="4"><i>4</i><b>최종 확인</b><div class="kws"><span class="kw ">학교명 · 날짜</span><span class="kw ">메뉴 · 사실 확인</span><span class="kw ">개인정보 X</span><span class="kw ">저작권 · 출처</span></div></div>
+    </div>
+    <div class="aiimg" data-s="3"><div class="ph"><b>이미지 자리</b><span>AI 전·후 비교 (원본 → 우리 학교 버전)</span></div><div class="ph"><b>이미지 자리</b><span>AI 채팅 화면 캡처</span></div></div>
+  </div>
+</section>
+<section class="slide case3" id="s19" data-title="사례 · 고등학교" data-noclick>
+  <div class="head" data-s="1">
+    <div>
+      <p class="kick"><em>PART 3</em>CASE · HIGH</p>
+      <div class="tags"><span class="tag lv">고등학교</span><span class="tag ok">현장 운영</span></div>
+      <h2 class="tt" data-e="s19-tt">SLAT-EAT</h2>
+      <p class="schl">건강한 학교급식 문화 · 화성 동탄중앙고 · 1학년 34차시 · 학교주도 활동 시간</p>
+    </div>
+    <div class="stage"><small>3단계 모델</small><b style="color:var(--A)" data-e="s19-st">실천형 → 주도형</b></div>
+  </div>
+  <div data-s="1"><div class="atabs"><span class="">교과 연계</span><span class="">자율·자치</span><span class="">동아리</span><span class="">진로</span><span class="on">학교자율시간</span></div></div>
+  <div class="cbody">
+    <div class="cl" data-s="2">
+      <div class="cbox"><h4>운영 흐름</h4><div class="flowk"><div><em>건강 데이터</em><div class="kws sm"><span class="kw ">12차시</span><span class="kw ">혈당 측정 실험</span><span class="kw ">데이터 분석</span><span class="kw ">소논문 계획</span></div></div><div><em>지속가능</em><div class="kws sm"><span class="kw ">12차시</span><span class="kw ">SDGs 토론</span><span class="kw ">스마트팜 코딩</span><span class="kw ">정책 제안</span></div></div><div><em>공동체</em><div class="kws sm"><span class="kw ">10차시+상시</span><span class="kw ">치유텃밭</span><span class="kw ">팀 프로젝트</span><span class="kw ">소셜다이닝</span></div></div></div></div>
+      <div class="cbox"><h4>주도성 점검</h4><div class="who4"><div class="t">의제<b>교사(교육과정)</b></div><div class="m">기획<b>학생 팀</b></div><div class="s">실행<b>학생</b></div><div class="s">성찰<b>산출물 발표</b></div></div></div>
+      <div class="cbox"><h4>교육과정 연결</h4><div class="kv"><div><em>결재선</em><span>교육과정부 (교육과정위원회)</span></div><div><em>생기부</em><span>자율·자치 특기사항 · 교과 연계 시 세특</span></div><div><em>연계 교과</em><span>기술·가정 · 생활과 과학 등</span></div></div></div>
+      <p class="nextf">→ 다음 장: 업무서식 미리보기 · 내려받기</p>
+    </div>
+    <div class="site" data-s="2" data-hash="case-h-slat-eat"><div class="bar"><b></b><b></b><b></b><span class="url">LEAD 길라잡이 › 운영 사례 › SLAT-EAT</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab="case-h-slat-eat"><i>↗</i>새 탭</button></div><div class="win"><img src="present/case-h-slat-eat.jpg" alt="SLAT-EAT 사례 화면"><iframe title="SLAT-EAT" loading="lazy"></iframe></div></div>
+  </div></section>
+<section class="slide formsl" id="s20" data-title="서식 · 고등학교" data-noclick><p class="kick" data-s="1"><em>PART 3</em>FORMS · 고등학교</p><h2 class="tt" data-s="1">SLAT-EAT <span class="tsub">업무서식 · 누르면 내려받기</span></h2><div class="gal" data-s="2"><div class="gc" data-s="2"><div class="gp"><img class="wide" src="present/fm-slat-pages.jpg" alt="" loading="lazy"></div><div class="gt"><span class="tag">계획서</span><b>2025 운영 계획 (실적 예시)</b></div><a class="dlb big" href="https://drive.usercontent.google.com/download?id=1f4CkpT7WlFCHVMpdEUX6q96lhY9ARv1M&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>한글 파일 내려받기</span><i>↓</i></a></div><div class="gc" data-s="2"><div class="gp"><img class="doc" src="present/fm-slat-form.jpg" alt="" loading="lazy"></div><div class="gt"><span class="tag">양식</span><b>학교주도 활동 시간(SLAT) 운영 계획 양식</b></div><a class="dlb big" href="https://drive.usercontent.google.com/download?id=1zzfJh7JU9Iu_ZksdAq5QL0A75nKpqG0p&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>한글 파일 내려받기</span><i>↓</i></a></div><div class="gc" data-s="2"><div class="gp list"><div class="mini"><span class="tag">가정통신문</span><b>① 에코딩 캠프 참가 신청</b></div><div class="mini"><span class="tag">가정통신문</span><b>② 치유텃밭 · 소셜다이닝 참가 신청</b></div></div><div class="gt"><span class="tag">양식</span><b>참가 신청 가정통신문 2종</b></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1uUfyZsiRSnqePngSGaZBf2iwc2mENDLh&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>① 에코딩 캠프</span><i>↓</i></a><a class="dlb" href="https://drive.usercontent.google.com/download?id=1tiJpqt1DTfcmFVIdLFdAG4mPmwOZw67A&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>② 치유텃밭·소셜다이닝</span><i>↓</i></a></div></div></section>
+<section class="slide " id="s21" data-title="12개 주제"><p class="kick" data-s="1"><em>PART 4</em>TOPICS</p><h2 class="tt" data-s="1" data-e="t21">자료 주제 12개 통일</h2><div class="tp" data-s="2"><div><i>01</i>식품과 영양소</div><div><i>02</i>영양과 건강·질병</div><div><i>03</i>식품안전</div><div><i>04</i>올바른 식습관</div><div><i>05</i>식품위생</div><div><i>06</i>생태·환경</div><div><i>07</i>학교급식</div><div><i>08</i>식문화·문화다양성</div><div><i>09</i>식품과 조리실습</div><div><i>10</i>인성밥상</div><div><i>11</i>미래식생활</div><div><i>12</i>생애주기</div></div></section>
+<section class="slide " id="s22" data-title="바로 쓰는 업무 서식" data-noclick><p class="kick" data-s="1"><em>PART 4</em>FORMS</p><h2 class="tt" data-s="1" data-e="t22">바로 쓰는 업무 서식 · ○○학교 양식(hwpx)</h2><div class="fg" data-s="2"><div class="fc"><div class="top"><span class="tag">초등</span><span class="tag">학교자율시간</span></div><b>EAT 프로젝트 운영 계획 (5학년)</b><div class="kws sm"><span class="kw ">성취기준</span><span class="kw ">2차시 묶음</span><span class="kw ">담임/영양교사</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1Lv0kqEYOsZvV_D7b-QKt4_Q2afGduSw-&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div><div class="fc"><div class="top"><span class="tag">초등</span><span class="tag">동아리</span></div><b>지속가능한 식생활 동아리 계획서</b><div class="kws sm"><span class="kw ">동아리 조직</span><span class="kw ">연간 활동</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1HNFHASTFxBY8XDZ15-vAbmSstjUyfbhb&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div><div class="fc"><div class="top"><span class="tag">중학교</span><span class="tag">동아리·진로</span></div><b>「푸드몽」 운영 계획서</b><div class="kws sm"><span class="kw ">급식실 탐방</span><span class="kw ">조리 실습</span><span class="kw ">직업 탐색</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1V_yPT5Gl_EqtlB43L4xz8-hJjuLsbXOy&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div><div class="fc"><div class="top"><span class="tag">고등학교</span><span class="tag">자율·자치</span></div><b>‘잔반 ZERO’ 공모전 내부결재 공문</b><div class="kws sm"><span class="kw ">공문 본문 형식</span><span class="kw ">바로 기안</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=14qACiUeZPjR6OHsiM5DdhXPRG9PV3hu0&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div><div class="fc"><div class="top"><span class="tag">공통</span><span class="tag">Ⅶ장</span></div><b>깊이 있는 수업 흐름도 · 빈 양식</b><div class="kws sm"><span class="kw ">핵심아이디어</span><span class="kw ">성취기준</span><span class="kw ">활동 흐름</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1K6uCJ7_CN09dg3SFKX-JBvPO2-NmAu7L&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div><div class="fc"><div class="top"><span class="tag">공통</span><span class="tag">붙임 8</span></div><b>성취기준 마스터 연계표</b><div class="kws sm"><span class="kw ">초·중·고</span><span class="kw ">교과별 연계</span></div><a class="dlb" href="https://drive.usercontent.google.com/download?id=1jIXm3iqT_SCAfaI1naUe_jUqWSkwXA-D&export=download&confirm=t" target="_blank" rel="noopener"><em>HWPX</em><span>내려받기</span><i>↓</i></a></div></div><p class="fnote" data-s="3"><b>개인정보 삭제</b> · 빈칸만 채우면 내부결재 · 포스터는 <b>미리캔버스 · 캔바 템플릿</b></p></section>
+<section class="slide " id="s23" data-title="길라잡이 사이트" data-noclick data-tabs="tk"><p class="kick" data-s="1"><em>PART 4</em>TOOLKIT</p><h2 class="tt" data-s="1" data-e="t23">길라잡이 사이트 한 바퀴</h2>
+  <div class="tk">
+    <div class="tkl" data-s="2">
+      <button data-k="ch3" class="on"><i>📖</i><span><b>길라잡이</b><small>장별 원고 · 주도성 · 교육과정</small></span></button>
+      <button data-k="cases"><i>🗂️</i><span><b>운영 사례</b><small>학교급 × 영역 · 계획서 다운로드</small></span></button>
+      <button data-k="forms"><i>📄</i><span><b>서식 모음</b><small>○○학교 양식(hwpx) · 템플릿</small></span></button>
+      <button data-k="guide"><i>🧾</i><span><b>생기부·Q&amp;A</b><small>창체 구조 · 입력 주체 · 글자 수</small></span></button>
+      <button data-k="ask"><i>💬</i><span><b>교육과정 도우미</b><small>원고·사례 범위 답변 · 근거 장 표시</small></span></button>
+      <p class="tkh">‘다음’ → 탭 순서대로 이동</p>
+    </div>
+    <div class="site" data-s="2" id="tkSite" data-hash="ch3"><div class="bar"><b></b><b></b><b></b><span class="url" id="tkUrl">LEAD 길라잡이 › 길라잡이</span><span class="live-badge">LIVE</span><button class="demo sm" data-live><i>▶</i>여기서 바로 보기</button><button class="demo sm ghost" data-tab id="tkTab"><i>↗</i>새 탭</button></div><div class="win"><img id="tkImg" src="present/ch3.jpg" alt="길라잡이 화면"><iframe title="LEAD 길라잡이" loading="lazy"></iframe></div></div>
+  </div>
+</section>
+<section class="slide " id="s24" data-title="운영 성과"><p class="kick" data-s="1">RESULTS</p><h2 class="tt" data-s="1" data-e="t24">운영 성과</h2><div class="rs"><div data-s="2"><i>🧭</i><b>교육과정 연계</b><div class="kws"><span class="kw ">편성 경로 · 절차</span><span class="kw ">창체 · 학교자율시간 · 교과</span><span class="kw ">행사 → 교육과정 안</span></div></div><div data-s="3"><i>🙋</i><b>학생주도성</b><div class="kws"><span class="kw ">참여·주도 기준</span><span class="kw ">3단계 모델</span><span class="kw ">교사 역할</span></div></div><div data-s="4"><i>🛠️</i><b>현장 적용성</b><div class="kws"><span class="kw ">초·중·고 같은 양식</span><span class="kw ">○○학교 서식</span><span class="kw ">바로 내부결재</span></div></div><div data-s="5"><i>🌐</i><b>공유·확산</b><div class="kws"><span class="kw ">웹 길라잡이</span><span class="kw ">서식 다운로드</span><span class="kw ">대표강의</span></div></div></div></section>
+<section class="slide " id="s25" data-title="다음 과제"><p class="kick" data-s="1">NEXT</p><h2 class="tt" data-s="1" data-e="t25">향후 과제</h2>
+  <div class="road" data-s="2">
+    <div><i>01</i><b>초·중 사례 현장 적용</b><span>학교자율시간 · 교과 연계</span></div>
+    <div><i>02</i><b>성취기준 코드 검증</b><span>원문 재대조</span></div>
+    <div><i>03</i><b>생기부 예시 보완</b><span>영역별 특기사항</span></div>
+  </div>
+  <div class="end" data-s="3">
+    <img src="present/qr.png" alt="LEAD 길라잡이 주소 QR 코드">
+    <div><h3>감사합니다</h3><p>QR → LEAD 길라잡이<br><code>thfl4811-maker.github.io/nutrition-archive/lead-guide</code></p></div>
+    <p class="team"><b>집필</b> 김소리 · 김영주 · 오세영<br><b>검토</b> 이승용 · 성열호 · 이주연</p>
+  </div>
+</section>
+</div></div>
+<nav id="ctl" aria-label="발표 조작">
+  <button id="prev" title="이전 (←)">‹ 이전</button>
+  <span class="pg" id="pg">1 / 26</span>
+  <button id="next" title="다음 (→, Space, Enter)">다음 ›</button>
+  <button id="openSite" title="길라잡이를 새 탭으로 (D)">↗ 사이트</button>
+  <button id="edit" title="편집 모드 (E)">✎ 편집</button>
+  <button id="fs" title="전체화면 (F)">⛶ 전체화면</button>
+</nav>
+<script>
+(function(){
+"use strict";
+var BASE = /github\.io$/.test(location.hostname) ? "index.html" : "https://thfl4811-maker.github.io/nutrition-archive/lead-guide/index.html";
+var $ = function(s,r){return (r||document).querySelector(s)};
+var $$ = function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var store = {get:function(k){try{return localStorage.getItem(k)}catch(e){return null}}, set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* 화면 맞춤 */
+var stage = $("#stage");
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform="translate(-50%,-50%) scale("+s+")"}
+addEventListener("resize",fit);fit();
+
+/* 슬라이드 이동 */
+var slides = $$(".slide"), cur = 0, step = 0;
+function maxStep(i){return $$("[data-s]",slides[i]).reduce(function(m,el){return Math.max(m,+el.dataset.s)},0)}
+function paint(){
+  $$("[data-s]",slides[cur]).forEach(function(el){el.classList.toggle("in",+el.dataset.s<=step)});
+  $("#pg").textContent=(cur+1)+" / "+slides.length;
+  $("#bar").style.width=((cur+1)/slides.length*100)+"%";
+}
+function go(i,s){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  if(i!==cur){stopLive(slides[cur]);slides[cur].classList.remove("on");cur=i;slides[cur].classList.add("on")}
+  step=(s==null?1:s);paint();
+  try{history.replaceState(null,"","#"+(cur+1))}catch(e){}
+}
+var TKORDER=["ch3","cases","forms","guide","ask"];
+function tkIdx(){return TKORDER.indexOf($("#tkSite").dataset.hash)}
+function next(){ if(step<maxStep(cur)){step++;paint();return}
+  if(slides[cur].dataset.tabs==="tk"){var i=tkIdx(); if(i<TKORDER.length-1){tk(TKORDER[i+1]);return}}
+  if(cur<slides.length-1){go(cur+1,1)} }
+function prev(){ if(slides[cur].dataset.tabs==="tk"&&step>=maxStep(cur)){var i=tkIdx(); if(i>0){tk(TKORDER[i-1]);return}}
+  if(step>1){step--;paint()} else if(cur>0){go(cur-1,maxStep(cur-1))} }
+
+/* 사이트: 새 탭 / 슬라이드 안에서 바로 보기 */
+function siteUrl(hash){return BASE+(hash?"#"+hash:"")}
+function openTab(hash){
+  var w=window.open(siteUrl(hash),"lead-demo");
+  if(w){try{w.focus()}catch(e){}}
+}
+function startLive(box){
+  var f=$("iframe",box); if(!f)return;
+  f.src=BASE+"?t="+Date.now()+(box.dataset.hash?"#"+box.dataset.hash:"");
+  box.classList.add("live");
+  var b=$("[data-live]",box); if(b){b.innerHTML="<i>■</i>캡처로 돌아가기"}
+}
+function stopLive(scope){
+  $$(".site.live",scope).forEach(function(box){
+    box.classList.remove("live"); var f=$("iframe",box); if(f){f.src="about:blank"}
+    var b=$("[data-live]",box); if(b){b.innerHTML="<i>▶</i>여기서 바로 보기"}
+  });
+}
+$$("[data-live]").forEach(function(b){b.addEventListener("click",function(e){
+  e.stopPropagation(); var box=b.closest(".site");
+  if(box.classList.contains("live")) stopLive(box.parentNode); else startLive(box);
+})});
+$$("[data-tab]").forEach(function(b){b.addEventListener("click",function(e){
+  e.stopPropagation(); var h=b.dataset.tab; if(!h){var box=b.closest(".site"); h=box?box.dataset.hash:""} openTab(h);
+})});
+$("#openSite").addEventListener("click",function(){openTab("team")});
+
+/* 15 도구 탭 */
+var TK={ch3:["길라잡이","present/ch3.jpg"],cases:["운영 사례","present/cases.jpg"],forms:["서식 모음","present/forms.jpg"],guide:["생기부·Q&A","present/guide.jpg"],ask:["교육과정 도우미","present/ask.jpg"]};
+function tk(k){
+  var box=$("#tkSite"); box.dataset.hash=k;
+  $$(".tkl button").forEach(function(b){b.classList.toggle("on",b.dataset.k===k)});
+  $("#tkImg").src=TK[k][1]; $("#tkUrl").textContent="LEAD 길라잡이 › "+TK[k][0];
+  if(box.classList.contains("live")){$("iframe",box).src=BASE+"?t="+Date.now()+"#"+k}
+}
+$$(".tkl button").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();tk(b.dataset.k)})});
+
+/* 편집 모드 */
+var editing=false;
+$$("[data-e]").forEach(function(el){var v=store.get("lead-deck3:"+el.dataset.e); if(v!=null) el.innerHTML=v});
+function setEdit(on){
+  editing=on; document.body.classList.toggle("edit",on); $("#edit").classList.toggle("on",on);
+  $$("[data-e]").forEach(function(el){ if(on) el.setAttribute("contenteditable","true"); else {el.removeAttribute("contenteditable"); store.set("lead-deck3:"+el.dataset.e,el.innerHTML)} });
+  if(on) $$("[data-s]",slides[cur]).forEach(function(el){el.classList.add("in")}); else paint();
+}
+document.addEventListener("input",function(e){var el=e.target.closest&&e.target.closest("[data-e]"); if(el) store.set("lead-deck3:"+el.dataset.e,el.innerHTML)});
+$("#edit").addEventListener("click",function(){setEdit(!editing)});
+
+/* 전체화면 */
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+$("#fs").addEventListener("click",fs);
+$("#next").addEventListener("click",next);
+$("#prev").addEventListener("click",prev);
+
+/* 키보드·클릭 */
+document.addEventListener("keydown",function(e){
+  if(editing){ if(e.key==="Escape") setEdit(false); return; }
+  var k=e.key;
+  if(k==="ArrowRight"||k==="PageDown"||k===" "||k==="Enter"){e.preventDefault();next()}
+  else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();prev()}
+  else if(k==="Home"){go(0,1)}
+  else if(k==="End"){go(slides.length-1,maxStep(slides.length-1))}
+  else if(k==="f"||k==="F"){fs()}
+  else if(k==="e"||k==="E"){setEdit(true)}
+  else if(k==="d"||k==="D"){openTab("team")}
+  else if(k==="Escape"){stopLive(document)}
+});
+$("#viewport").addEventListener("click",function(e){
+  if(editing||slides[cur].hasAttribute("data-noclick")||e.target.closest("button,a,.site,input,[contenteditable]")) return; next();
+});
+
+/* 시작 */
+var n=parseInt((location.hash||"").slice(1),10);
+slides[0].classList.add("on");
+if(n>=1&&n<=slides.length&&n!==1){go(n-1,maxStep(n-1))} else {go(0,1)}
+})();
+</script>
+</body>
+</html>
