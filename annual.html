@@ -58,7 +58,7 @@ ul.ck a.r{flex:none;font-size:13px;font-weight:700;color:var(--blue);text-decora
 </head>
 <body>
 <header id="siteNav" data-active="annual"></header>
-<script src="nav.js"></script>
+<script src="nav.js?v=20261211b"></script>
 <main class="wrap">
   <section class="hero">
     <div class="eyebrow">영양교사 업무 아카이브 · 연간업무계획</div>
@@ -109,6 +109,6 @@ document.getElementById("rtabs").addEventListener("click",e=>{const b=e.target.c
 document.getElementById("reset").onclick=()=>{if(confirm("체크 표시를 모두 지울까요?")){CK={};ST.set(CK);all()}};
 Promise.all([fetch("data/annual.json?v=20261211").then(r=>r.json()),fetch("data/forms.json?v=20261211").then(r=>r.json()),fetch("data/search.json?v=20261211").then(r=>r.json())]).then(([a,f,s])=>{A=a;f.forEach(it=>FORMS[it.id]=it.f);s.forEach(it=>NAMES[it.id]=it.n);all()});
 </script>
-<script src="helper.js"></script>
+<script src="helper.js?v=20261211b"></script>
 </body>
 </html>
