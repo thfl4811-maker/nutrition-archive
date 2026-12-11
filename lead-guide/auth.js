@@ -7,7 +7,6 @@ const LEAD_FB = {
   appId: ""
 };
 const ADMINS = ["thfl4811@gmail.com"];
-const ROLES = ["영양교사", "영양사", "교사", "교감·교장", "교육청", "기타"];
 
 const root = document.documentElement;
 if (!LEAD_FB.apiKey) {
@@ -42,7 +41,7 @@ async function start() {
     const ref = doc(db, "users", user.uid);
     let prof = null;
     try { const snap = await getDoc(ref); prof = snap.exists() ? snap.data() : null; } catch (e) { console.warn(e); }
-    if (!prof || !prof.school) {
+    if (!prof || !prof.school || !prof.name) {
       showGate("profile", "", user);
       bindProfile(user, ref);
       return;
@@ -68,12 +67,13 @@ async function start() {
     const f = document.getElementById("lg-form");
     f.onsubmit = async ev => {
       ev.preventDefault();
-      const school = f.school.value.trim(), role = f.role.value;
+      const school = f.school.value.trim(), name = f.uname.value.trim();
       if (school.length < 2) { msg("소속 학교(기관)를 적어 주세요."); return; }
+      if (name.length < 2) { msg("이름을 적어 주세요."); return; }
       f.querySelector("button").disabled = true;
-      const prof = { school, role };
+      const prof = { school, name };
       try {
-        await setDoc(ref, { email: user.email || "", name: user.displayName || "", school, role, firstAt: serverTimestamp() }, { merge: true });
+        await setDoc(ref, { email: user.email || "", gname: user.displayName || "", name, school, firstAt: serverTimestamp() }, { merge: true });
       } catch (e) { console.warn(e); }
       await openSite(user, prof, ref, true);
     };
@@ -83,8 +83,9 @@ async function start() {
   async function openSite(user, prof, ref, fresh) {
     if (logged) return; logged = true;
     try {
-      await setDoc(ref, { email: user.email || "", name: user.displayName || "", school: prof.school, role: prof.role || "", lastAt: serverTimestamp(), visits: increment(1) }, { merge: true });
-      await addDoc(collection(db, "visits"), { uid: user.uid, email: user.email || "", name: user.displayName || "", school: prof.school, role: prof.role || "", at: serverTimestamp(), page: location.hash || "#" });
+      const nm = prof.name || user.displayName || "";
+      await setDoc(ref, { email: user.email || "", name: nm, school: prof.school, lastAt: serverTimestamp(), visits: increment(1) }, { merge: true });
+      await addDoc(collection(db, "visits"), { uid: user.uid, email: user.email || "", name: nm, school: prof.school, at: serverTimestamp(), page: location.hash || "#" });
     } catch (e) { console.warn("[LEAD log]", e); }
     hideGate();
     addUserChip(user, prof);
@@ -117,14 +118,14 @@ function showGate(step, note, user) {
       <p class="lg-sub">구글 계정으로 로그인한 뒤 소속을 적으면 길라잡이와 서식을 이용할 수 있어요.</p>
       <button id="lg-google" class="lg-btn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>구글 계정으로 로그인</button>
       <p id="lg-msg" class="lg-msg">${esc(note || "")}</p>
-      <p class="lg-foot">입력한 이메일·이름·소속은 연구단이 이용 현황 확인에만 사용합니다.</p></div>`;
+      <p class="lg-foot">이메일과 입력한 소속·이름은 연구단이 이용 현황 확인에만 사용합니다.</p></div>`;
   } else if (step === "profile") {
     g.innerHTML = `<div class="lg-card">${head}
-      <h1>소속을 적어 주세요</h1>
-      <p class="lg-sub">${esc(user.displayName || "")} 선생님 · ${esc(user.email || "")}</p>
+      <h1>소속과 이름을 적어 주세요</h1>
+      <p class="lg-sub">${esc(user.email || "")}</p>
       <form id="lg-form">
         <label>소속 학교(기관)<input name="school" required maxlength="60" placeholder="예: ○○초등학교" autocomplete="organization"></label>
-        <label>직위<select name="role">${ROLES.map(r => `<option>${r}</option>`).join("")}</select></label>
+        <label>이름<input name="uname" required maxlength="30" placeholder="예: 홍길동" value="${esc(user.displayName || "")}" autocomplete="name"></label>
         <button class="lg-btn primary" type="submit">시작하기</button>
         <button class="lg-link" type="button" data-act="out">다른 계정으로 로그인</button>
       </form>
@@ -141,7 +142,7 @@ function addUserChip(user, prof) {
   if (document.getElementById("lead-user")) return;
   const c = document.createElement("div");
   c.id = "lead-user";
-  c.innerHTML = `<span>${esc(prof.school)} · ${esc(user.displayName || user.email)}</span>${ADMINS.includes(user.email) ? '<a href="#admin">접속 기록</a>' : ""}<button type="button">로그아웃</button>`;
+  c.innerHTML = `<span>${esc(prof.school)} · ${esc(prof.name || user.displayName || user.email)}</span>${ADMINS.includes(user.email) ? '<a href="#admin">접속 기록</a>' : ""}<button type="button">로그아웃</button>`;
   c.querySelector("button").onclick = () => window.LEAD_AUTH.signOut();
   document.body.appendChild(c);
 }
@@ -155,8 +156,8 @@ async function showAdmin(db, F) {
   try {
     const us = await getDocs(query(collection(db, "users"), orderBy("lastAt", "desc"), limit(1000)));
     const rows = us.docs.map(d => d.data());
-    const csv = [["이름", "이메일", "소속", "직위", "처음 접속", "마지막 접속", "접속 횟수"]]
-      .concat(rows.map(r => [r.name, r.email, r.school, r.role, fmt(r.firstAt), fmt(r.lastAt), r.visits || 0]))
+    const csv = [["이름", "소속", "이메일", "처음 접속", "마지막 접속", "접속 횟수"]]
+      .concat(rows.map(r => [r.name, r.school, r.email, fmt(r.firstAt), fmt(r.lastAt), r.visits || 0]))
       .map(a => a.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
     const bySchool = {};
@@ -164,8 +165,8 @@ async function showAdmin(db, F) {
     box.innerHTML = `<div class="la-card">
       <div class="la-top"><h2>접속 기록 <small>${rows.length}명 · ${Object.keys(bySchool).length}개 기관</small></h2>
       <div><a class="lg-btn primary" href="${url}" download="LEAD_접속기록_${new Date().toISOString().slice(0, 10)}.csv">엑셀(CSV) 내려받기</a> <button class="lg-btn" id="la-close">닫기</button></div></div>
-      <div class="la-scroll"><table><thead><tr><th>이름</th><th>이메일</th><th>소속</th><th>직위</th><th>처음 접속</th><th>마지막 접속</th><th>횟수</th></tr></thead><tbody>
-      ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td>${esc(r.school)}</td><td>${esc(r.role)}</td><td>${fmt(r.firstAt)}</td><td>${fmt(r.lastAt)}</td><td>${r.visits || 0}</td></tr>`).join("")}
+      <div class="la-scroll"><table><thead><tr><th>이름</th><th>소속</th><th>이메일</th><th>처음 접속</th><th>마지막 접속</th><th>횟수</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.school)}</td><td>${esc(r.email)}</td><td>${fmt(r.firstAt)}</td><td>${fmt(r.lastAt)}</td><td>${r.visits || 0}</td></tr>`).join("")}
       </tbody></table></div></div>`;
     box.querySelector("#la-close").onclick = () => { box.remove(); history.replaceState(null, "", "#team"); dispatchEvent(new HashChangeEvent("hashchange")); };
   } catch (e) {
