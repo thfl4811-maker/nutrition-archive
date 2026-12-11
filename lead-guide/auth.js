@@ -1,10 +1,10 @@
 // LEAD 길라잡이 — 구글 로그인 + 소속 입력 + 접속 기록 (Firebase)
 // 설정값(LEAD_FB)이 비어 있으면 잠그지 않고 사이트를 그대로 연다.
 const LEAD_FB = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyCBRfQhUzcI-3VXnkZ50K3fiuG7oOISJGY",
+  authDomain: "lead-guide.firebaseapp.com",
+  projectId: "lead-guide",
+  appId: "1:419312502486:web:782eca49b2e56009c4ab77"
 };
 const ADMINS = ["thfl4811@gmail.com"];
 
