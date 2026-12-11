@@ -90,6 +90,6 @@ document.getElementById("chips").addEventListener("click",e=>{const b=e.target.c
 document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim();render()});
 fetch("data/forms.json?v=20261211").then(r=>r.json()).then(d=>{const o={"운영":0,"위생":1,"교육":2};DATA=d.sort((a,b)=>o[a.c]-o[b.c]);const p=new URLSearchParams(location.search);if(p.get("q")){q=p.get("q");document.getElementById("q").value=q}chips();render()});
 </script>
-<script src="helper.js?v=20261211g"></script>
+<script src="helper.js?v=20261211h"></script>
 </body>
 </html>
