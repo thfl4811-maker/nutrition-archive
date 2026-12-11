@@ -7,7 +7,7 @@
   var FORMQ = /(서식|양식|기록지|기안문|가정통신문|안내장|계획서|파일|한글|다운|내려받)/;
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function load(){ if (DATA) return Promise.resolve(DATA); if (loading) return loading;
-    loading = fetch("data/search.json?v=20261211").then(function(r){return r.json()}).then(function(d){DATA=d;return d}); return loading }
+    loading = fetch("data/search.json?v=20261211d").then(function(r){return r.json()}).then(function(d){DATA=d;return d}); return loading }
   function toks(q){
     var out=[]; q.replace(/[?!.,~'"“”‘’()]/g," ").split(/\s+/).forEach(function(w){
       w=w.trim(); if(!w) return; var x=w, g=0; while(STOP.test(x)&&g++<3){x=x.replace(STOP,"")} if(x.length<2&&!/[a-z0-9]/i.test(x)) return;
@@ -61,7 +61,7 @@
     // 1) 바로 답
     var direct='', bs=bestSent(top,ts,intent);
     var cyMain=(top.cy||"").replace(/\(.*$/,"").trim(), cyNote=((top.cy||"").match(/\((.*)\)/)||[])[1]||"";
-    if(intent&&intent.k==="freq"&&top.cy){ direct='<b>'+esc(josa(name,"은","는"))+' '+esc(cyMain)+'</b> 해야 해요.'+(cyNote?' ('+esc(cyNote)+')':''); if(bs&&!/\d\s*(회|번)|매일|매월|매주/.test(bs.t)) bs=null }
+    if(intent&&intent.k==="freq"&&top.cy){ direct=/\d\s*회|매일|매주|매월|매년/.test(cyMain)?'<b>'+esc(josa(name,"은","는"))+' '+esc(cyMain)+'</b> 해야 해요.'+(cyNote?' ('+esc(cyNote)+')':''):esc(name)+' 주기 → <b>'+esc(top.cy)+'</b>'; if(bs&&!/\d\s*(회|번)|매일|매월|매주/.test(bs.t)) bs=null }
     else if(intent&&intent.k==="period"&&top.cy){ direct=esc(name)+' 주기 → <b>'+esc(top.cy)+'</b>' }
     else if(intent&&intent.k==="when"&&top.cy&&/월|학기|초|시기/.test(top.cy)){ direct=esc(name)+' 시기 → <b>'+esc(cyNote||cyMain)+'</b>'; if(bs&&!/\d+\s*월|학기|이전|까지/.test(bs.t)) bs=null }
     if(bs) direct+=(direct?'<br><span class="nh-sup">':'')+mark(cut(bs.t),ts)+' <span class="nh-src">('+esc(bs.h.replace(/^\S+\s/,"").replace(/\s*2026 공식 점검표 기준/,""))+')</span>'+(direct?'</span>':'');
