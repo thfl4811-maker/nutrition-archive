@@ -12,10 +12,13 @@ const root = document.documentElement;
 if (!LEAD_FB.apiKey) {
   root.classList.remove("lead-locked");
 } else {
-  start().catch(err => {
-    console.error("[LEAD auth]", err);
+  (async () => {
+    for (let i = 0; i < 3; i++) {
+      try { await start(); return; }
+      catch (err) { console.warn("[LEAD auth] retry", i + 1, err); await new Promise(r => setTimeout(r, 1200 * (i + 1))); }
+    }
     showGate("error", "로그인 장치를 불러오지 못했어요. 새로고침해 주세요.");
-  });
+  })();
 }
 
 async function start() {
