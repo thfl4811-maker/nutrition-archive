@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서식모음 · 영양아카이브</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#f6f2ea;--paper:#fffdf8;--ink:#1d232b;--ink2:#4a5568;--muted:#6b7280;--line:#e7e0d3;--rice:#e48a2c;--rice-s:#fdf0e1;--egg:#3d6fd8;--egg-s:#e8efff;--soup:#3b9a5b;--soup-s:#e5f4ea;--blue:#2f58b5}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.hero{padding:44px 0 18px}
+.eyebrow{font-size:14px;font-weight:700;color:#8a6a3a;letter-spacing:.04em}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.25;margin:8px 0 10px;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#e48a2c,#3d6fd8,#3b9a5b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--ink2);margin:0 0 20px;font-size:17px}
+.search{display:flex;align-items:center;gap:10px;background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:12px 16px;box-shadow:0 6px 0 #e6dfd0}
+.search input{border:0;outline:0;background:transparent;font:inherit;font-size:18px;flex:1;min-width:0;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 16px;font:inherit;font-size:15.5px;font-weight:700;color:var(--ink2);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.count{font-size:15px;color:var(--muted);margin:10px 0 0}
+section.grp{margin:30px 0}
+.ghead{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.ghead h2{font-size:22px;margin:0}
+.ghead .tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px}
+.c-운영 .tag{background:var(--rice-s);color:#9a5a17}.c-위생 .tag{background:var(--egg-s);color:var(--blue)}.c-교육 .tag{background:var(--soup-s);color:#2c7a47}
+.ghead a.go{margin-left:auto;font-size:14.5px;font-weight:700;color:var(--blue);text-decoration:none;white-space:nowrap}
+.ghead .n{font-size:14px;color:var(--muted)}
+details.doc{border:1px solid var(--line);border-radius:12px;background:#fff;margin:8px 0}
+details.doc[open]{border-color:#3d6fd8}
+details.doc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 14px;font-weight:700;font-size:16.5px;line-height:1.45}
+details.doc>summary::-webkit-details-marker{display:none}
+details.doc>summary::before{content:"▸";color:#8a93a3;font-size:13px;transition:transform .15s}
+details.doc[open]>summary::before{transform:rotate(90deg)}
+.dk{flex:none;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px}
+.k-한글{background:#e8efff;color:#2f58b5}.k-PDF{background:#fdebe9;color:#c0392b}.k-엑셀{background:#e5f4ea;color:#2c7a47}.k-PPT{background:#fff1de;color:#b5651d}.k-이미지{background:#f1e9f1;color:#7a4f7a}.k-파일{background:#efeee8;color:#4a5568}
+.dn{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.dn mark{background:#fff1a8;color:inherit;border-radius:3px}
+.dsz{flex:none;font-size:13px;color:var(--muted);font-weight:500}
+.dl{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.dl:hover{border-color:#3d6fd8;color:var(--blue)}.dl.mini{padding:6px 8px}
+.dl.big{padding:10px 16px;font-size:15px;background:var(--blue);border-color:var(--blue);color:#fff}
+.tpl{display:inline-flex;align-items:center;border-radius:9px;padding:9px 13px;font-size:14.5px;font-weight:700;text-decoration:none;border:1px solid #3d6fd8;color:var(--blue);background:#fff}
+.doc-in{padding:0 14px 14px 38px;color:var(--ink2);font-size:15.5px}
+.doc-in .grp-l{font-size:14px;color:var(--muted);margin:0 0 8px}
+details.pv{border:1px solid var(--line);border-radius:10px;margin:2px 0 10px;background:#fbfaf7}
+details.pv>summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:15px}
+.pv-imgs{padding:4px 12px 12px}.pv-imgs img{display:block;width:100%;max-width:640px;margin:0 auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.dl-row{display:flex;gap:8px;flex-wrap:wrap}
+.empty{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
+.note{font-size:14.5px;color:var(--muted);margin:40px 0 60px}
+@media(max-width:640px){.wrap{padding:0 16px}.dsz{display:none}details.doc>summary{font-size:15.5px;gap:8px;padding:12px}.doc-in{padding:0 12px 12px 14px}.ghead{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header id="siteNav" data-active="forms"></header>
+<script src="nav.js"></script>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">영양교사 업무 아카이브 · 서식모음</div>
+    <h1>필요한 서식을 <em>바로 내려받으세요.</em></h1>
+    <p class="lead">자료실 각 업무의 '업무서식'을 한곳에 모았어요. 카드를 펼치면 미리보기와 내려받기 버튼이 나와요.</p>
+    <label class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d232b" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="서식 이름이나 업무를 입력하세요 (예: 검수서, 소위원회, 기안문)" autocomplete="off"></label>
+    <div class="chips" id="chips"></div>
+    <p class="count" id="count"></p>
+  </section>
+  <div id="list"></div>
+  <p class="note">서식은 학교 실정에 맞게 고쳐 쓰세요. 한글(hwp·hwpx) 파일은 한컴오피스 한글에서 열립니다.</p>
+</main>
+<script>
+const DL_ICON='<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let DATA=[],cat="전체",q="";
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function hl(t){if(!q)return esc(t);const i=t.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))}
+function card(f,it){const k=f.k||"파일",btn=k==="파일"?"파일":k+" 파일";
+ return `<details class="doc"><summary><span class="dk k-${esc(k)}">${esc(k)}</span><span class="dn">${hl(f.t)}</span><span class="dsz">${esc(f.s||"")}</span><a class="dl mini" href="${esc(f.u)}" download title="바로 내려받기" onclick="event.stopPropagation()">${DL_ICON}</a></summary><div class="doc-in">${f.g?`<p class="grp-l">${esc(f.g)}</p>`:""}${f.pv?`<details class="pv"><summary>🖼 이미지로 미리보기 (1장)</summary><div class="pv-imgs"><img loading="lazy" src="${esc(f.pv)}" alt=""></div></details>`:""}<div class="dl-row"><a class="dl big" href="${esc(f.u)}" download>${DL_ICON}${btn} 내려받기</a><a class="tpl" href="archive-preview.html?item=${it.id}">업무 자료 보기 ↗</a></div></div></details>`}
+function render(){
+ const ql=q.toLowerCase();let n=0;
+ const html=DATA.filter(it=>cat==="전체"||it.c===cat).map(it=>{
+  const fs=it.f.filter(f=>!ql||f.t.toLowerCase().includes(ql)||it.n.toLowerCase().includes(ql)||(it.sub||"").toLowerCase().includes(ql));
+  if(!fs.length)return"";n+=fs.length;
+  return `<section class="grp c-${it.c}"><div class="ghead"><span class="tag">${it.c}</span><h2>${it.ic||""} ${hl(it.n)}</h2><span class="n">${fs.length}종</span><a class="go" href="archive-preview.html?item=${it.id}">업무 보기 →</a></div>${fs.map(f=>card(f,it)).join("")}</section>`}).join("");
+ document.getElementById("list").innerHTML=html||'<div class="empty">찾는 서식이 없어요. 다른 말로 검색해 보거나, 오른쪽 아래 도우미에게 물어보세요.</div>';
+ document.getElementById("count").textContent=`서식 ${n}종`+(q?` · '${q}' 검색 결과`:"");
+}
+function chips(){const cats=["전체","운영","위생","교육"];document.getElementById("chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}${c==="전체"?"":" "+DATA.filter(i=>i.c===c).reduce((a,i)=>a+i.f.length,0)}</button>`).join("")}
+document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;chips();render()});
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim();render()});
+fetch("data/forms.json?v=20261211").then(r=>r.json()).then(d=>{const o={"운영":0,"위생":1,"교육":2};DATA=d.sort((a,b)=>o[a.c]-o[b.c]);const p=new URLSearchParams(location.search);if(p.get("q")){q=p.get("q");document.getElementById("q").value=q}chips();render()});
+</script>
+<script src="helper.js"></script>
+</body>
+</html>
