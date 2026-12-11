@@ -136,7 +136,7 @@ async function load() {
     const since = F.Timestamp.fromMillis(Date.now() - 90 * DAY);
     const [us, vs] = await Promise.all([
       F.getDocs(F.collection(db, "users")),
-      F.getDocs(F.query(F.collection(db, "visits"), F.where("at", ">=", since), F.orderBy("at", "desc"), F.limit(20000)))
+      F.getDocs(F.query(F.collection(db, "visits"), F.where("at", ">=", since), F.orderBy("at", "desc"), F.limit(5000)))
     ]);
     U = us.docs.map(d => ({ uid: d.id, ...d.data() }));
     V = vs.docs.map(d => d.data()).map(v => ({ ...v, ms: toMs(v.at), type: v.type || "visit" }));
