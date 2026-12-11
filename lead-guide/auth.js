@@ -88,16 +88,61 @@ async function start() {
     try {
       const nm = prof.name || user.displayName || "";
       await setDoc(ref, { email: user.email || "", name: nm, school: prof.school, lastAt: serverTimestamp(), visits: increment(1) }, { merge: true });
-      await addDoc(collection(db, "visits"), { uid: user.uid, email: user.email || "", name: nm, school: prof.school, at: serverTimestamp(), page: location.hash || "#" });
+      await addDoc(collection(db, "visits"), { uid: user.uid, email: user.email || "", name: nm, school: prof.school, at: serverTimestamp(), type: "visit", key: hashKey(), label: pageLabel(hashKey()), page: location.hash || "#" });
     } catch (e) { console.warn("[LEAD log]", e); }
     hideGate();
     addUserChip(user, prof);
-    if (ADMINS.includes(user.email)) {
-      window.LEAD_ADMIN = () => showAdmin(db, { collection, getDocs, query, orderBy, limit });
-      if (location.hash === "#admin") window.LEAD_ADMIN();
-      addEventListener("hashchange", () => { if (location.hash === "#admin") window.LEAD_ADMIN(); });
-    }
+    startTracking(user, prof);
+    if (location.hash === "#admin" && ADMINS.includes(user.email)) location.href = "admin.html";
   }
+
+  // 페이지 이동·서식 내려받기·템플릿 열기 기록
+  function startTracking(user, prof) {
+    const nm = prof.name || user.displayName || "";
+    const seen = new Set([hashKey()]);
+    const base = { uid: user.uid, email: user.email || "", name: nm, school: prof.school };
+    const log = (type, key, label) => addDoc(collection(db, "visits"), { ...base, type, key: String(key).slice(0, 120), label: String(label || key).slice(0, 120), at: serverTimestamp() }).catch(e => console.warn("[LEAD log]", e));
+    addEventListener("hashchange", () => {
+      const k = hashKey();
+      if (!k || k === "admin" || seen.has(k)) return;
+      seen.add(k); log("page", k, pageLabel(k));
+    });
+    document.addEventListener("click", ev => {
+      const a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a) return;
+      const href = a.href || "";
+      const text = (a.getAttribute("aria-label") || a.textContent || "").replace(/\s+/g, " ").trim();
+      if (/drive\.usercontent\.google\.com|drive\.google\.com|\.(hwpx?|pdf|docx?|xlsx?|pptx?|zip)(\?|$)/i.test(href) || a.hasAttribute("download")) {
+        log("download", fileKey(href) || text, text || fileKey(href));
+      } else if (/link24\.kr|canva\.com|miricanvas\.com|docs\.google\.com\/(presentation|document)/i.test(href)) {
+        log("template", href, text || href);
+      }
+      if (users_inc) users_inc(a);
+    }, true);
+    const ref = doc(db, "users", user.uid);
+    const users_inc = a => {
+      const h = a.href || "";
+      if (/drive\.usercontent|\.(hwpx?|pdf)(\?|$)/i.test(h) || a.hasAttribute("download")) setDoc(ref, { downloads: increment(1) }, { merge: true }).catch(() => {});
+    };
+  }
+}
+
+/* ---------- 기록용 이름표 ---------- */
+const PAGE_NAMES = { team: "연구단 소개", ch1: "Ⅰ 분과 활동 개요", ch2: "Ⅱ 용어 해설", ch3: "Ⅲ 학생주도성 이해", ch4: "Ⅳ 2022 개정교육과정", ch5: "Ⅴ 연간 운영 흐름도", ch6: "Ⅵ 운영 사례", ch7: "Ⅶ 수업·활동 설계", cases: "운영 사례", forms: "서식 모음", guide: "생기부·Q&A", ask: "도우미" };
+function hashKey() { return (location.hash || "#team").slice(1).split("?")[0] || "team"; }
+function pageLabel(k) {
+  if (PAGE_NAMES[k]) return PAGE_NAMES[k];
+  if (k.startsWith("case-")) {
+    try { const c = (typeof CASES !== "undefined" ? CASES : []).find(x => "case-" + x.id === k); if (c) return "사례 · " + c.title; } catch (e) {}
+    return "사례 · " + k.slice(5);
+  }
+  return k;
+}
+function fileKey(href) {
+  try {
+    if (typeof FILE_URLS !== "undefined") for (const [k, v] of Object.entries(FILE_URLS)) if (v === href) return k;
+  } catch (e) {}
+  const m = href.match(/[?&]id=([\w-]+)/); return m ? "drive:" + m[1] : href.split("/").pop().split("?")[0];
 }
 
 /* ---------- 화면 ---------- */
@@ -142,12 +187,13 @@ function showGate(step, note, user) {
 function hideGate() { root.classList.remove("lead-locked"); document.getElementById("lead-gate")?.remove(); }
 
 function addUserChip(user, prof) {
-  if (document.getElementById("lead-user")) return;
-  const c = document.createElement("div");
-  c.id = "lead-user";
-  c.innerHTML = `<span>${esc(prof.school)} · ${esc(prof.name || user.displayName || user.email)}</span>${ADMINS.includes(user.email) ? '<a href="#admin">접속 기록</a>' : ""}<button type="button">로그아웃</button>`;
-  c.querySelector("button").onclick = () => window.LEAD_AUTH.signOut();
-  document.body.appendChild(c);
+  if (document.getElementById("lead-hello")) return;
+  const nm = prof.name || user.displayName || "";
+  const bar = document.createElement("div");
+  bar.id = "lead-hello";
+  bar.innerHTML = `<div class="lh-in"><span class="lh-hi">👋 <b>${esc(prof.school)}</b> <b>${esc(nm)}</b> 선생님, 반갑습니다!</span><span class="lh-act">${ADMINS.includes(user.email) ? '<a href="admin.html">📊 관리자</a>' : ""}<button type="button">로그아웃</button></span></div>`;
+  bar.querySelector("button").onclick = () => window.LEAD_AUTH.signOut();
+  document.body.insertBefore(bar, document.body.firstChild);
 }
 
 async function showAdmin(db, F) {
