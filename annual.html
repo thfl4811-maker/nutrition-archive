@@ -52,6 +52,10 @@ ul.ck a.r{flex:none;font-size:13px;font-weight:700;color:var(--blue);text-decora
 .tabs button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 16px;font:inherit;font-size:15.5px;font-weight:700;color:var(--ink2);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .reset{margin-left:auto;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.ctabs button{border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:11px 18px;font:inherit;font-size:16.5px;font-weight:800;color:var(--ink2);cursor:pointer}.ctabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.subtabs[hidden]{display:none}.subtabs button{border:1px solid #f0d9b5;background:#fffaf2;border-radius:999px;padding:7px 15px;font:inherit;font-size:15px;font-weight:700;color:#9a5a17;cursor:pointer}.subtabs button[aria-pressed=true]{background:#b5651d;color:#fff;border-color:#b5651d}.subtabs i{font-style:normal;font-size:11.5px;background:#2f58b5;color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px}
+.plead{margin:4px 0 6px;color:#6b5a3e;font-size:15.5px}.ntrow.done .ntt span{color:var(--muted);text-decoration:line-through}.tools{display:flex;margin-top:8px}.sec{margin:14px 0 34px}
+@media(max-width:640px){.ctabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ctabs button{flex:none;padding:9px 14px;font-size:15px}.subtabs{flex-wrap:nowrap;overflow-x:auto}.subtabs button{flex:none}}
 .note{font-size:14.5px;color:var(--muted);margin:30px 0 70px}
 @media(max-width:640px){.wrap{padding:0 16px}.ntrow{grid-template-columns:1fr;gap:4px}.nt{padding:18px 14px 6px}.forms,.ntd,.none{margin-left:0}}
 </style>
@@ -66,48 +70,42 @@ ul.ck a.r{flex:none;font-size:13px;font-weight:700;color:var(--blue);text-decora
     <p class="lead">신학기 대응 업무부터 연간·학기·월별·월간·일일 업무까지 정리했어요. 체크한 내용은 이 기기에만 저장돼요.</p>
   </section>
 
-  <section class="sec">
-    <div class="nt" id="newterm"></div>
-  </section>
-
-  <section class="sec">
-    <div class="shead"><h2>📅 월별 주요 업무</h2><p>이번 달이 파란 테두리로 표시돼요.</p></div>
-    <div class="grid" id="monthly"></div>
-  </section>
-
-  <section class="sec">
-    <div class="shead"><h2>🗂️ 연간·학기 업무</h2></div>
-    <div class="grid" id="yearsem"></div>
-  </section>
-
-  <section class="sec">
-    <div class="shead"><h2>🔁 반복 업무 체크리스트</h2><button class="reset" id="reset">체크 모두 지우기</button></div>
-    <div class="tabs" id="rtabs"><button data-t="monthwork" aria-pressed="true">월간 업무</button><button data-t="daily" aria-pressed="false">일일 업무</button></div>
-    <div class="grid" id="repeat"></div>
-  </section>
+  <div class="ctabs" id="ctabs" role="tablist"></div>
+  <div class="subtabs" id="subtabs"></div>
+  <section class="sec"><div class="nt" id="panel"></div><div class="tools"><button class="reset" id="reset">체크 모두 지우기</button></div></section>
   <p class="note">출처: 영양교사 연구단 「연간업무」 페이지(노션). 학교 실정에 따라 시기와 순서가 다를 수 있어요.</p>
 </main>
 <script>
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ST={get(){try{return JSON.parse(localStorage.getItem("na-annual")||"{}")}catch(e){return{}}},set(v){try{localStorage.setItem("na-annual",JSON.stringify(v))}catch(e){}}};
-let CK=ST.get(),A,FORMS={},NAMES={"hygiene-inspection":"위생점검표 및 운영평가표"},rtab="monthwork";
+let CK=ST.get(),A,FORMS={},NAMES={"hygiene-inspection":"위생점검표 및 운영평가표"},tab="newterm",sub=null;
 const kcls=k=>k==="엑셀"?"x":k==="PDF"?"p":"";
 function key(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return"k"+h}
 function itemLink(id){return id==="hygiene-inspection"?"archive-preview.html?tab=chk":"archive-preview.html?item="+id}
-function li(it,prefix){const k=key(prefix+it.t),on=!!CK[k];const r=(it.r||[])[0];
- return `<li class="${on?"done":""}"><input type="checkbox" id="${k}" ${on?"checked":""} data-k="${k}"><label for="${k}">${esc(it.t)}</label>${r?`<a class="r" href="${itemLink(r)}" title="${esc(NAMES[r]||"")}">자료 ↗</a>`:""}</li>`}
-function newterm(){const h=A.newterm.map(n=>{const k=key("nt"+n.t),on=!!CK[k];const fs=[];n.r.forEach(id=>(FORMS[id]||[]).forEach(f=>fs.push(f)));
-  return `<div class="ntrow"><div class="ntm">${esc(n.m)}</div><div><div class="ntt"><input type="checkbox" data-k="${k}" ${on?"checked":""} aria-label="${esc(n.t)} 완료"><span>${esc(n.t)}</span></div><div class="ntd">${esc(n.d)}</div>${fs.length?`<div class="forms">${fs.slice(0,4).map(f=>`<a class="fbtn" href="${esc(f.u)}" download title="${esc(f.t)} 내려받기"><span class="k ${kcls(f.k)}">${esc(f.k)}</span><span class="t">${esc(f.t)}</span>⬇</a>`).join("")}${n.r.map(id=>`<a class="golink" href="${itemLink(id)}">${esc(NAMES[id]||"업무")} 보기 ↗</a>`).join("")}</div>`:`<div class="forms">${n.r.map(id=>`<a class="golink" href="${itemLink(id)}">${esc(NAMES[id]||"업무")} 보기 ↗</a>`).join("")}</div>`}</div></div>`}).join("");
- document.getElementById("newterm").innerHTML=`<span class="badge">신학기 대응</span><h2>🌱 새 학기 준비 업무와 바로 쓰는 서식</h2><p style="margin:4px 0 6px;color:#6b5a3e;font-size:15.5px">2월부터 4월까지 꼭 챙길 업무예요. 버튼을 누르면 서식이 바로 내려받아져요.</p>`+h}
-function monthly(){const now=new Date().getMonth()+1;const isNow=m=>{const n=m.replace("월","").split("~").map(Number);return n.length===1?n[0]===now:(n[0]<=n[1]?now>=n[0]&&now<=n[1]:now>=n[0]||now<=n[1])};
- document.getElementById("monthly").innerHTML=A.monthly.map(b=>`<div class="box ${isNow(b.m)?"now":""}"><h3>${esc(b.m)} 주요 업무</h3><ul class="ck">${b.items.map(i=>li(i,"m"+b.m)).join("")}</ul></div>`).join("")}
-function yearsem(){document.getElementById("yearsem").innerHTML=`<div class="box"><h3>연간업무(연 1회)</h3><ul class="ck">${A.yearly.map(i=>li(i,"y")).join("")}</ul></div><div class="box"><h3>학기업무(학기당 1회)</h3><ul class="ck">${A.semester.map(i=>li(i,"s")).join("")}</ul></div>`}
-function repeat(){document.getElementById("repeat").innerHTML=A[rtab].map(b=>`<div class="box"><h3>${esc(b.h)}</h3><ul class="ck">${b.items.map(i=>li(i,rtab+b.h)).join("")}</ul></div>`).join("")}
-function all(){newterm();monthly();yearsem();repeat()}
-document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.target.checked?CK[k]=1:delete CK[k];ST.set(CK);const l=e.target.closest("li");l&&l.classList.toggle("done",e.target.checked)});
-document.getElementById("rtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rtab=b.dataset.t;[...document.querySelectorAll("#rtabs button")].forEach(x=>x.setAttribute("aria-pressed",x===b));repeat()});
-document.getElementById("reset").onclick=()=>{if(confirm("체크 표시를 모두 지울까요?")){CK={};ST.set(CK);all()}};
-Promise.all([fetch("data/annual.json?v=20261211").then(r=>r.json()),fetch("data/forms.json?v=20261211").then(r=>r.json()),fetch("data/search.json?v=20261211").then(r=>r.json())]).then(([a,f,s])=>{A=a;f.forEach(it=>FORMS[it.id]=it.f);s.forEach(it=>NAMES[it.id]=it.n);all()});
+const TABS=[["newterm","🌱 신학기 대응"],["monthly","📅 월별 업무"],["yearly","🗓️ 연간 업무"],["semester","🔂 학기 업무"],["monthwork","🔁 월간 반복"],["daily","☀️ 일일 업무"]];
+const INFO={newterm:["신학기 대응","새 학기 준비 업무와 바로 쓰는 서식","2월부터 4월까지 꼭 챙길 업무예요. 버튼을 누르면 서식이 바로 내려받아져요."],monthly:["월별 업무","달마다 챙길 업무와 서식","달을 골라 보세요. 처음에는 이번 달이 열려요."],yearly:["연간 업무","1년에 한 번 하는 업무와 서식","시기를 확인하고 미리 준비하세요."],semester:["학기 업무","학기마다 한 번 하는 업무와 서식","상반기·하반기로 나눠 보여 줘요."],monthwork:["월간 반복","매달 반복하는 업무와 서식","분야를 골라 보세요."],daily:["일일 업무","매일 하는 업무와 서식","시간대를 골라 보세요."]};
+function row(label,t,desc,r,kp){const k=key(kp+t),on=!!CK[k];const fs=[];(r||[]).forEach(id=>(FORMS[id]||[]).forEach(f=>fs.push(f)));
+ const btn=fs.slice(0,4).map(f=>`<a class="fbtn" href="${esc(f.u)}" download title="${esc(f.t)} 내려받기"><span class="k ${kcls(f.k)}">${esc(f.k)}</span><span class="t">${esc(f.t)}</span>⬇</a>`).join("");
+ const go=(r||[]).map(id=>`<a class="golink" href="${itemLink(id)}">${esc(NAMES[id]||"업무")} 보기 ↗</a>`).join("");
+ return `<div class="ntrow ${on?"done":""}"><div class="ntm">${esc(label)}</div><div><div class="ntt"><input type="checkbox" data-k="${k}" ${on?"checked":""} aria-label="${esc(t)} 완료"><span>${esc(t)}</span></div>${desc?`<div class="ntd">${esc(desc)}</div>`:""}${btn||go?`<div class="forms">${btn}${go}</div>`:`<div class="none">관련 서식 없음</div>`}</div></div>`}
+function nowMonth(){const now=new Date().getMonth()+1;return(A.monthly.find(b=>{const n=b.m.replace("월","").split("~").map(Number);return n.length===1?n[0]===now:(n[0]<=n[1]?now>=n[0]&&now<=n[1]:now>=n[0]||now<=n[1])})||A.monthly[0]).m}
+function subs(){if(tab==="monthly")return A.monthly.map(b=>b.m);if(tab==="semester")return["상반기","하반기"];if(tab==="monthwork"||tab==="daily")return A[tab].map(b=>b.h);return null}
+function render(){
+ document.getElementById("ctabs").innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-t="${k}">${n}</button>`).join("");
+ const ss=subs();if(ss&&!ss.includes(sub))sub=tab==="monthly"?nowMonth():ss[0];
+ const st=document.getElementById("subtabs");st.innerHTML=ss?ss.map(x=>`<button aria-pressed="${x===sub}" data-s="${esc(x)}">${esc(x)}${tab==="monthly"&&x===nowMonth()?' <i>이번 달</i>':""}</button>`).join(""):"";st.hidden=!ss;
+ const [badge,title,lead]=INFO[tab];let rows="";
+ if(tab==="newterm")rows=A.newterm.map(n=>row(n.m,n.t,n.d,n.r,"nt")).join("");
+ else if(tab==="monthly"){const b=A.monthly.find(x=>x.m===sub);rows=b.items.map(i=>row(b.m,i.t,"",i.r,"m"+b.m)).join("")}
+ else if(tab==="yearly")rows=A.yearly.map(i=>{const m=i.t.match(/^\(([^)]*)\)\s*(.*)$/);return row(m?m[1]:"연 1회",m?m[2]:i.t,"",i.r,"y")}).join("");
+ else if(tab==="semester")rows=A.semester.filter(i=>i.t.includes(sub)).map(i=>row(sub,i.t.replace(/^\([^)]*\)\s*/,""),"",i.r,"s")).join("");
+ else{const b=A[tab].find(x=>x.h===sub);rows=b.items.map(i=>row(b.h.replace(/^\S+\s/,""),i.t,"",i.r,tab+b.h)).join("")}
+ document.getElementById("panel").innerHTML=`<span class="badge">${badge}</span><h2>${title}</h2><p class="plead">${lead}</p>`+rows}
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.target.checked?CK[k]=1:delete CK[k];ST.set(CK);const r=e.target.closest(".ntrow");r&&r.classList.toggle("done",e.target.checked)});
+document.getElementById("ctabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;sub=null;history.replaceState(null,"","#"+tab);render()});
+document.getElementById("subtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sub=b.dataset.s;render()});
+document.getElementById("reset").onclick=()=>{if(confirm("체크 표시를 모두 지울까요?")){CK={};ST.set(CK);render()}};
+Promise.all([fetch("data/annual.json?v=20261211c").then(r=>r.json()),fetch("data/forms.json?v=20261211").then(r=>r.json()),fetch("data/search.json?v=20261211").then(r=>r.json())]).then(([a,f,s])=>{A=a;f.forEach(it=>FORMS[it.id]=it.f);s.forEach(it=>NAMES[it.id]=it.n);const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h;render()});
 </script>
 <script src="helper.js?v=20261211b"></script>
 </body>
