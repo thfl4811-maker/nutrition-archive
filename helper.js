@@ -2,12 +2,12 @@
 !function(){
   if (window.__naHelper) return; window.__naHelper = 1;
   var DATA = null, loading = null;
-  var STOP = /(은|는|이|가|을|를|에|에서|의|로|으로|도|만|과|와|랑|이랑|하고|해|요|나요|까요|어요|아요|있어|있나요|어디|어디에|뭐|무엇|어떻게|알려줘|알려|주세요|줘|찾아줘|찾아|궁금해|있어요)$/;
+  var STOP = /(은|는|이|가|을|를|에|에서|의|로|으로|도|만|과|와|랑|이랑|하고|해|요|나요|까요|어요|아요|있어|있나요|어디|어디에|뭐|무엇|어떻게|알려줘|알려|주세요|줘|찾아줘|찾아|궁금해|있어요|해야돼|해야해|해야|하나요|해요|돼|되나요|이야|인가요|야)$/;
   var SYN = {"보건증":["건강진단"],"건강진단":["보건증"],"소위":["소위원회"],"학운위":["학교운영위원회"],"모니터":["모니터링"],"식중독":["식중독 대책반"],"검수":["검수서"],"기안":["기안문"],"haccp":["HACCP","CCP"],"ccp":["CCP"],"알러지":["알레르기"],"우유급식":["우유"],"설문":["만족도"]};
   var FORMQ = /(서식|양식|기록지|기안문|가정통신문|안내장|계획서|파일|한글|다운|내려받)/;
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function load(){ if (DATA) return Promise.resolve(DATA); if (loading) return loading;
-    loading = fetch("data/search.json?v=20261211d").then(function(r){return r.json()}).then(function(d){DATA=d;return d}); return loading }
+    loading = fetch("data/search.json?v=20261211e").then(function(r){return r.json()}).then(function(d){DATA=d;return d}); return loading }
   function toks(q){
     var out=[]; q.replace(/[?!.,~'"“”‘’()]/g," ").split(/\s+/).forEach(function(w){
       w=w.trim(); if(!w) return; var x=w, g=0; while(STOP.test(x)&&g++<3){x=x.replace(STOP,"")} if(x.length<2&&!/[a-z0-9]/i.test(x)) return;
@@ -37,13 +37,23 @@
     {k:"temp",q:/(온도|몇\s*도|℃)/,s:/(℃|도\s*이하|도\s*이상|중심온도)/},
     {k:"law",q:/(근거|법|조문|규정)/,s:/(법|시행령|시행규칙|조례|제\d+조)/}
   ];
+  var FAQ={
+    "lunch-subcommittee":{freq:'<b>구성은 의무</b>예요. 「초·중등교육법 시행령」 제60조의2에 따라 학교급식소위원회는 <b>의무설치</b>예요.<br>활동 횟수는 경기도교육청 「2026학년도 학교 업무 매뉴얼」에서 <b>연 2회 이상 실시(회의 포함)</b>로 안내해요.<br><span class="nh-sup">2026 운영평가표에서는 소위원회 운영이 <b>권장사항</b>이라 점검표 자체에는 횟수 기준이 없어요.</span>'},
+    "nutrition-counseling":{freq:'2026 운영평가표(나. 학교 자체점검 4)에는 <b>횟수 기준이 없어요.</b><br>영양상담 <b>계획서를 세우고 상담을 실시</b>(상담일지 비치 등)하면 적정이고, 상담을 안내했는데 <b>신청자가 없어도 적정</b>으로 체크할 수 있어요.'}
+  };
+  var KFAQ=[
+    {re:/온도계|검교정/,id:"ccp-cp-check",freq:'온도계 자가 검교정은 <b>연 2회</b>(상반기·하반기) 실시해요.<br><span class="nh-sup">근거: 학교급식 위생관리 지침서(제6차 개정판) 부록 「온도계 자가 검교정 기록지」 — ※ 연 2회 실시</span>'},
+    {re:/위생\s*교육|위생·?haccp\s*교육|haccp\s*교육/i,id:"hygiene-haccp-education",freq:'학교급식종사자 위생교육은 <b>월 1회 이상</b> 실시해요.<br><span class="nh-sup">근거: 2026 학교급식 위생점검표 (2) 학교급식 지도 및 권장사항 — 학교급식종사자 월 1회 위생교육 실시 확인</span>'},
+    {re:/설문/,id:"food-survey",when:'학교급식 설문조사는 <b>상반기</b>에 실시해요.<br><span class="nh-sup">근거: 2026 학교급식 운영평가표 — 상반기에 설문조사(인식도 등)를 실시하고 결과 분석 및 조치계획을 포함하여 공개하면 적정. 설문조사는 전체 학생수의 30% 이상(또는 36학급 이상 학교는 특정 학년(반) 지정) 권장</span>',freq:'학교급식 설문조사는 <b>연 1회, 상반기</b>에 실시해요.<br><span class="nh-sup">근거: 2026 학교급식 운영평가표 — 상반기 실시, 결과 분석·조치계획 포함 공개 시 적정</span>'}
+  ];
+  function srcOf(x){var m=x.match(/출처\s*[:：]\s*([^가-힣]*[가-힣A-Za-z0-9·,()\s「」『』“”‘’]+?)(?=구성시기|절차|\s{2}|$|[가-힣]{2,}\s*:)/);return m?m[1].replace(/\s+/g," ").trim().slice(0,60):""}
   function josa(w,a,b){var c=w.charCodeAt(w.length-1);if(c<0xac00||c>0xd7a3)return w+a;return w+(((c-0xac00)%28)?a:b)}
   function cut(t){return t.length>190?t.slice(0,185)+'…':t}function sents(x){return x.replace(/\s+/g," ").split(/(?<=[다요음함됨임])\.\s+|(?<=\.)\s+(?=[가-힣A-Z(「■□○●▶·•※-])|\s(?=[①②③④⑤⑥⑦⑧⑨]|\d+\.\s|[■□○●▶•※]\s)/).map(function(t){return t.trim()}).filter(function(t){return t.length>=8&&t.length<=260})}
   function bestSent(it,ts,intent){var best=null,bs=0;
     it.s.forEach(function(sec){ if(/서식|사이트/.test(sec.h)) return; sents(sec.x).forEach(function(t){var lt=t.toLowerCase(),sc=0;
       ts.forEach(function(w){ if(lt.indexOf(w)>=0) sc+=3 });
       if(intent&&intent.s.test(t)) sc+=5; if(/근거|절차|매뉴얼/.test(sec.h)) sc+=1; if(t.length>200) sc-=1; if(t.length<25) sc-=4;
-      if(sc>bs){bs=sc;best={t:t,h:sec.h}} }) });
+      if(sc>bs){bs=sc;best={t:t,h:sec.h,src:srcOf(sec.x)}} }) });
     return bs>=5?best:null}
   function noData(q){var e=encodeURIComponent(q);
     return '<p class="nh-ans">아카이브 자료에서는 <b>'+esc(q)+'</b>에 대한 내용을 찾지 못했어요.</p><p>아래에서 찾아보시거나 질문을 조금 바꿔서 다시 물어봐 주세요.</p><div class="nh-fs">'+
@@ -61,10 +71,13 @@
     // 1) 바로 답
     var direct='', bs=bestSent(top,ts,intent);
     var cyMain=(top.cy||"").replace(/\(.*$/,"").trim(), cyNote=((top.cy||"").match(/\((.*)\)/)||[])[1]||"";
-    if(intent&&intent.k==="freq"&&top.cy){ direct=/\d\s*회|매일|매주|매월|매년/.test(cyMain)?'<b>'+esc(josa(name,"은","는"))+' '+esc(cyMain)+'</b> 해야 해요.'+(cyNote?' ('+esc(cyNote)+')':''):esc(name)+' 주기 → <b>'+esc(top.cy)+'</b>'; if(bs&&!/\d\s*(회|번)|매일|매월|매주/.test(bs.t)) bs=null }
+    var F=FAQ[top.id]; KFAQ.forEach(function(x){ if(!F&&x.re.test(q)&&intent&&x[intent.k]){ F=x; var t2=DATA.find(function(d){return d.id===x.id}); if(t2){ top=t2; name=top.n } } });
+    if(intent&&F&&F[intent.k]){ direct=F[intent.k]; bs=null }
+    else if(intent&&intent.k==="freq"&&bs&&/\d\s*(회|번)|매일|매주|매월|매년/.test(bs.t)){ direct=mark(cut(bs.t),ts)+'<br><span class="nh-sup">근거: '+esc(bs.src||bs.h.replace(/^\S+\s/,""))+(top.cy?' · 아카이브 정리 주기: '+esc(top.cy):'')+'</span>'; bs=null }
+    else if(intent&&intent.k==="freq"&&top.cy){ direct=/\d\s*회|매일|매주|매월|매년/.test(cyMain)?'<b>'+esc(josa(name,"은","는"))+' '+esc(cyMain)+'</b> 해야 해요.'+(cyNote?' ('+esc(cyNote)+')':'')+'<br><span class="nh-sup">근거: 아카이브 업무 정리(주기) — 자세한 기준은 업무 자료에서 확인하세요.</span>':esc(name)+' 주기 → <b>'+esc(top.cy)+'</b>'; if(bs&&!/\d\s*(회|번)|매일|매월|매주/.test(bs.t)) bs=null }
     else if(intent&&intent.k==="period"&&top.cy){ direct=esc(name)+' 주기 → <b>'+esc(top.cy)+'</b>' }
     else if(intent&&intent.k==="when"&&top.cy&&/월|학기|초|시기/.test(top.cy)){ direct=esc(name)+' 시기 → <b>'+esc(cyNote||cyMain)+'</b>'; if(bs&&!/\d+\s*월|학기|이전|까지/.test(bs.t)) bs=null }
-    if(bs) direct+=(direct?'<br><span class="nh-sup">':'')+mark(cut(bs.t),ts)+' <span class="nh-src">('+esc(bs.h.replace(/^\S+\s/,"").replace(/\s*2026 공식 점검표 기준/,""))+')</span>'+(direct?'</span>':'');
+    if(bs) direct+=(direct?'<br><span class="nh-sup">':'')+mark(cut(bs.t),ts)+' <span class="nh-src">('+esc(bs.src?bs.src:bs.h.replace(/^\S+\s/,"").replace(/\s*2026 공식 점검표 기준/,""))+')</span>'+(direct?'</span>':'');
     if(direct) h+='<p class="nh-ans">'+direct+'</p>';
     else if(!wantForm) h+='<p class="nh-ans">질문에 딱 맞는 문장은 찾지 못했지만, <b>'+esc(top.n)+'</b> 자료에 관련 내용이 있어요.</p>';
     // 2) 서식

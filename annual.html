@@ -9,7 +9,7 @@
 :root{--bg:#f6f2ea;--paper:#fffdf8;--ink:#1d232b;--ink2:#4a5568;--muted:#6b7280;--line:#e7e0d3;--blue:#2f58b5;--red:#d9473b;--red-s:#fdebe9}
 *{box-sizing:border-box}
 html,body{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1120px;}.wrap.wide{max-width:1360px;margin:0 auto;padding:0 24px}
 .hero{padding:44px 0 10px}
 .eyebrow{font-size:14px;font-weight:700;color:#8a6a3a;letter-spacing:.04em}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.25;margin:8px 0 10px;letter-spacing:-.02em}
@@ -56,6 +56,11 @@ ul.ck a.r{flex:none;font-size:13px;font-weight:700;color:var(--blue);text-decora
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.subtabs[hidden]{display:none}.subtabs button{border:1px solid #f0d9b5;background:#fffaf2;border-radius:999px;padding:7px 15px;font:inherit;font-size:15px;font-weight:700;color:#9a5a17;cursor:pointer}.subtabs button[aria-pressed=true]{background:#b5651d;color:#fff;border-color:#b5651d}.subtabs i{font-style:normal;font-size:11.5px;background:#2f58b5;color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px}
 .plead{margin:4px 0 6px;color:#6b5a3e;font-size:15.5px}.ntrow.done .ntt span{color:var(--muted);text-decoration:line-through}.tools{display:flex;margin-top:8px}.sec{margin:14px 0 34px}
 @media(max-width:640px){.ctabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ctabs button{flex:none;padding:9px 14px;font-size:15px}.subtabs{flex-wrap:nowrap;overflow-x:auto}.subtabs button{flex:none}}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}.kc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}.kc h3{margin:0 0 8px;font-size:16.5px;background:#f2efe8;border-radius:8px;padding:6px 10px}
+details.ktog{border-bottom:1px solid #f0ebe0}details.ktog>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 4px;font-weight:800;font-size:16px}details.ktog>summary::-webkit-details-marker{display:none}details.ktog>summary::before{content:"▸";font-size:12px;color:#8a93a3;transition:transform .15s}details.ktog[open]>summary::before{transform:rotate(90deg)}details.ktog>summary small{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:700;background:#f6f2ea;border-radius:999px;padding:1px 8px}
+ul.kl{list-style:none;margin:0 0 8px;padding:0 0 0 4px}ul.kl li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:14.5px;border-top:1px dashed #f0ebe0}ul.kl li:first-child{border-top:0}ul.kl input{margin-top:4px;width:16px;height:16px;flex:none;accent-color:var(--blue)}.kt{min-width:0;flex:1}ul.kl li.done .kt>span{color:var(--muted);text-decoration:line-through}
+.kf{display:flex;flex-direction:column;gap:4px;margin-top:5px}.kfb{display:flex;align-items:center;gap:6px;border:1px solid #c9d6f5;border-radius:8px;padding:4px 8px;font-size:12.5px;font-weight:700;color:var(--ink);text-decoration:none;background:#fff;min-width:0}.kfb:hover{border-color:#3d6fd8}.kfb .k{font-size:11px;font-weight:800;border-radius:4px;padding:0 5px;background:#e8efff;color:#2f58b5;flex:none}.kfb .k.x{background:#e5f4ea;color:#2c7a47}.kfb .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}.kgo{font-size:12.5px;font-weight:700;color:#9a5a17;text-decoration:none}
+@media(max-width:1000px){.kanban{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.kanban{grid-template-columns:1fr}}
 .note{font-size:14.5px;color:var(--muted);margin:30px 0 70px}
 @media(max-width:640px){.wrap{padding:0 16px}.ntrow{grid-template-columns:1fr;gap:4px}.nt{padding:18px 14px 6px}.forms,.ntd,.none{margin-left:0}}
 </style>
@@ -63,7 +68,7 @@ ul.ck a.r{flex:none;font-size:13px;font-weight:700;color:var(--blue);text-decora
 <body>
 <header id="siteNav" data-active="annual"></header>
 <script src="nav.js?v=20261211b"></script>
-<main class="wrap">
+<main class="wrap wide">
   <section class="hero">
     <div class="eyebrow">영양교사 업무 아카이브 · 연간업무계획</div>
     <h1>한 해 업무를 한눈에, 서식까지 바로.</h1>
@@ -78,35 +83,45 @@ ul.ck a.r{flex:none;font-size:13px;font-weight:700;color:var(--blue);text-decora
 <script>
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ST={get(){try{return JSON.parse(localStorage.getItem("na-annual")||"{}")}catch(e){return{}}},set(v){try{localStorage.setItem("na-annual",JSON.stringify(v))}catch(e){}}};
-let CK=ST.get(),A,FORMS={},NAMES={"hygiene-inspection":"위생점검표 및 운영평가표"},tab="newterm",sub=null;
+let CK=ST.get(),A,FORMS={},NAMES={"hygiene-inspection":"위생점검표 및 운영평가표"},tab="all",sub=null;
 const kcls=k=>k==="엑셀"?"x":k==="PDF"?"p":"";
 function key(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return"k"+h}
 function itemLink(id){return id==="hygiene-inspection"?"archive-preview.html?tab=chk":"archive-preview.html?item="+id}
-const TABS=[["newterm","🌱 신학기 대응"],["monthly","📅 월별 업무"],["yearly","🗓️ 연간 업무"],["semester","🔂 학기 업무"],["monthwork","🔁 월간 반복"],["daily","☀️ 일일 업무"]];
-const INFO={newterm:["신학기 대응","새 학기 준비 업무와 바로 쓰는 서식","2월부터 4월까지 꼭 챙길 업무예요. 버튼을 누르면 서식이 바로 내려받아져요."],monthly:["월별 업무","달마다 챙길 업무와 서식","달을 골라 보세요. 처음에는 이번 달이 열려요."],yearly:["연간 업무","1년에 한 번 하는 업무와 서식","시기를 확인하고 미리 준비하세요."],semester:["학기 업무","학기마다 한 번 하는 업무와 서식","상반기·하반기로 나눠 보여 줘요."],monthwork:["월간 반복","매달 반복하는 업무와 서식","분야를 골라 보세요."],daily:["일일 업무","매일 하는 업무와 서식","시간대를 골라 보세요."]};
+const TABS=[["all","📋 전체 업무"],["newterm","🌱 신학기 대응"],["monthly","📅 월별 업무"],["yearly","🗓️ 연간 업무"],["semester","🔂 학기 업무"],["monthwork","🔁 월간 반복"],["daily","☀️ 일일 업무"]];
+const INFO={all:["전체 업무","연간 업무 한눈에 보기","노션 연간업무처럼 네 갈래로 모았어요. 토글을 열면 업무와 서식 내려받기 버튼이 나와요."],newterm:["신학기 대응","새 학기 준비 업무와 바로 쓰는 서식","2월부터 4월까지 꼭 챙길 업무예요. 버튼을 누르면 서식이 바로 내려받아져요."],monthly:["월별 업무","달마다 챙길 업무와 서식","달을 골라 보세요. 처음에는 이번 달이 열려요."],yearly:["연간 업무","1년에 한 번 하는 업무와 서식","시기를 확인하고 미리 준비하세요."],semester:["학기 업무","학기마다 한 번 하는 업무와 서식","상반기·하반기로 나눠 보여 줘요."],monthwork:["월간 반복","매달 반복하는 업무와 서식","분야를 골라 보세요."],daily:["일일 업무","매일 하는 업무와 서식","시간대를 골라 보세요."]};
 function row(label,t,desc,r,kp){const k=key(kp+t),on=!!CK[k];const fs=[];(r||[]).forEach(id=>(FORMS[id]||[]).forEach(f=>fs.push(f)));
  const btn=fs.slice(0,4).map(f=>`<a class="fbtn" href="${esc(f.u)}" download title="${esc(f.t)} 내려받기"><span class="k ${kcls(f.k)}">${esc(f.k)}</span><span class="t">${esc(f.t)}</span>⬇</a>`).join("");
  const go=(r||[]).map(id=>`<a class="golink" href="${itemLink(id)}">${esc(NAMES[id]||"업무")} 보기 ↗</a>`).join("");
  return `<div class="ntrow ${on?"done":""}"><div class="ntm">${esc(label)}</div><div><div class="ntt"><input type="checkbox" data-k="${k}" ${on?"checked":""} aria-label="${esc(t)} 완료"><span>${esc(t)}</span></div>${desc?`<div class="ntd">${esc(desc)}</div>`:""}${btn||go?`<div class="forms">${btn}${go}</div>`:`<div class="none">관련 서식 없음</div>`}</div></div>`}
 function nowMonth(){const now=new Date().getMonth()+1;return(A.monthly.find(b=>{const n=b.m.replace("월","").split("~").map(Number);return n.length===1?n[0]===now:(n[0]<=n[1]?now>=n[0]&&now<=n[1]:now>=n[0]||now<=n[1])})||A.monthly[0]).m}
 function subs(){if(tab==="monthly")return A.monthly.map(b=>b.m);if(tab==="semester")return["상반기","하반기"];if(tab==="monthwork"||tab==="daily")return A[tab].map(b=>b.h);return null}
+function kitem(it,kp){const k=key(kp+it.t),on=!!CK[k];const fs=[];(it.r||[]).forEach(id=>(FORMS[id]||[]).forEach(f=>fs.push(f)));
+ return `<li class="${on?"done":""}"><input type="checkbox" data-k="${k}" ${on?"checked":""} aria-label="${esc(it.t)} 완료"><div class="kt"><span>${esc(it.t)}</span>${fs.length||it.r&&it.r.length?`<div class="kf">${fs.slice(0,3).map(f=>`<a class="kfb" href="${esc(f.u)}" download title="${esc(f.t)} 내려받기"><span class="k ${kcls(f.k)}">${esc(f.k)}</span><span class="t">${esc(f.t)}</span>⬇</a>`).join("")}${(it.r||[]).slice(0,1).map(id=>`<a class="kgo" href="${itemLink(id)}">${esc(NAMES[id]||"업무")} ↗</a>`).join("")}</div>`:""}</div></li>`}
+function ktog(title,items,kp,open){const done=items.filter(i=>CK[key(kp+i.t)]).length;return `<details class="ktog"${open?" open":""}><summary><span>${esc(title)}</span><small>${done}/${items.length}</small></summary><ul class="kl">${items.map(i=>kitem(i,kp)).join("")}</ul></details>`}
+function boardHTML(){const nm=nowMonth();
+ const c1=ktog("연간업무(연 1회)",A.yearly,"y",true)+ktog("학기업무(학기당 1회)",A.semester,"s",false);
+ const c2=A.monthly.map(b=>ktog(b.m+" 주요 업무",b.items,"m"+b.m,b.m===nm)).join("");
+ const c3=A.monthwork.map(b=>ktog(b.h,b.items,"monthwork"+b.h,false)).join("");
+ const c4=A.daily.map(b=>ktog(b.h,b.items,"daily"+b.h,false)).join("");
+ return `<div class="kanban"><section class="kc"><h3>연간 주요 업무 목록</h3>${c1}</section><section class="kc"><h3>월별 주요 업무 목록</h3>${c2}</section><section class="kc"><h3>월간 업무 체크리스트</h3>${c3}</section><section class="kc"><h3>일일 업무 체크리스트</h3>${c4}</section></div>`}
 function render(){
  document.getElementById("ctabs").innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-t="${k}">${n}</button>`).join("");
  const ss=subs();if(ss&&!ss.includes(sub))sub=tab==="monthly"?nowMonth():ss[0];
  const st=document.getElementById("subtabs");st.innerHTML=ss?ss.map(x=>`<button aria-pressed="${x===sub}" data-s="${esc(x)}">${esc(x)}${tab==="monthly"&&x===nowMonth()?' <i>이번 달</i>':""}</button>`).join(""):"";st.hidden=!ss;
  const [badge,title,lead]=INFO[tab];let rows="";
- if(tab==="newterm")rows=A.newterm.map(n=>row(n.m,n.t,n.d,n.r,"nt")).join("");
+ if(tab==="all")rows=boardHTML();
+ else if(tab==="newterm")rows=A.newterm.map(n=>row(n.m,n.t,n.d,n.r,"nt")).join("");
  else if(tab==="monthly"){const b=A.monthly.find(x=>x.m===sub);rows=b.items.map(i=>row(b.m,i.t,"",i.r,"m"+b.m)).join("")}
  else if(tab==="yearly")rows=A.yearly.map(i=>{const m=i.t.match(/^\(([^)]*)\)\s*(.*)$/);return row(m?m[1]:"연 1회",m?m[2]:i.t,"",i.r,"y")}).join("");
  else if(tab==="semester")rows=A.semester.filter(i=>i.t.includes(sub)).map(i=>row(sub,i.t.replace(/^\([^)]*\)\s*/,""),"",i.r,"s")).join("");
  else{const b=A[tab].find(x=>x.h===sub);rows=b.items.map(i=>row(b.h.replace(/^\S+\s/,""),i.t,"",i.r,tab+b.h)).join("")}
  document.getElementById("panel").innerHTML=`<span class="badge">${badge}</span><h2>${title}</h2><p class="plead">${lead}</p>`+rows}
-document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.target.checked?CK[k]=1:delete CK[k];ST.set(CK);const r=e.target.closest(".ntrow");r&&r.classList.toggle("done",e.target.checked)});
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.target.checked?CK[k]=1:delete CK[k];ST.set(CK);const r=e.target.closest(".ntrow,li");r&&r.classList.toggle("done",e.target.checked);const d=e.target.closest("details.ktog");if(d){const ls=d.querySelectorAll("li input");d.querySelector("summary small").textContent=[...ls].filter(x=>x.checked).length+"/"+ls.length}});
 document.getElementById("ctabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;sub=null;history.replaceState(null,"","#"+tab);render()});
 document.getElementById("subtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sub=b.dataset.s;render()});
 document.getElementById("reset").onclick=()=>{if(confirm("체크 표시를 모두 지울까요?")){CK={};ST.set(CK);render()}};
-Promise.all([fetch("data/annual.json?v=20261211d").then(r=>r.json()),fetch("data/forms.json?v=20261211").then(r=>r.json()),fetch("data/search.json?v=20261211d").then(r=>r.json())]).then(([a,f,s])=>{A=a;f.forEach(it=>FORMS[it.id]=it.f);s.forEach(it=>NAMES[it.id]=it.n);const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h;render()});
+Promise.all([fetch("data/annual.json?v=20261211d").then(r=>r.json()),fetch("data/forms.json?v=20261211").then(r=>r.json()),fetch("data/search.json?v=20261211e").then(r=>r.json())]).then(([a,f,s])=>{A=a;f.forEach(it=>FORMS[it.id]=it.f);s.forEach(it=>NAMES[it.id]=it.n);const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h;render()});
 </script>
-<script src="helper.js?v=20261211e"></script>
+<script src="helper.js?v=20261211f"></script>
 </body>
 </html>
