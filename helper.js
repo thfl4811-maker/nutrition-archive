@@ -28,19 +28,52 @@
     var f=it.s[0]; return f?{h:f.h,t:f.x.slice(0,160)+"…"}:null }
   function mark(t, ts){ var h=esc(t); ts.forEach(function(w){ if(w.length<2) return; var re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"); h=h.replace(re,function(m){return "<mark>"+m+"</mark>"}) }); return h }
   function fileBtn(f){ return '<a class="nh-f" href="'+esc(f.u)+'" download title="'+esc(f.t)+' 내려받기"><span class="nh-k">'+esc(f.k||"파일")+'</span><span class="nh-ft">'+esc(f.t)+'</span><span aria-hidden="true">⬇</span></a>' }
+  var INTENTS=[
+    {k:"freq",q:/(몇\s*회|몇\s*번|몇번|몇회|횟수|주기|얼마나\s*자주|자주|매달|매년|연\s*몇)/,s:/(\d+\s*회|\d+\s*번|매일|매주|매월|월\s*\d|연\s*\d|학기당|분기|년에|이상)/},
+    {k:"when",q:/(언제|시기|기한|마감|몇\s*월|날짜)/,s:/(\d+\s*월|학기\s*초|학년도|이전|까지|시기|매년|상반기|하반기)/},
+    {k:"period",q:/(유효|기간|개월|만료|갱신)/,s:/(\d+\s*개월|\d+\s*년|유효|기간|이내|마다)/},
+    {k:"who",q:/(누가|누구|대상|담당|위원|구성원)/,s:/(대상|담당|위원장|위원|간사|구성|과반수|포함)/},
+    {k:"how",q:/(어떻게|방법|절차|순서|하는\s*법|과정)/,s:/(절차|①|1\.|방법|하여|후)/},
+    {k:"temp",q:/(온도|몇\s*도|℃)/,s:/(℃|도\s*이하|도\s*이상|중심온도)/},
+    {k:"law",q:/(근거|법|조문|규정)/,s:/(법|시행령|시행규칙|조례|제\d+조)/}
+  ];
+  function josa(w,a,b){var c=w.charCodeAt(w.length-1);if(c<0xac00||c>0xd7a3)return w+a;return w+(((c-0xac00)%28)?a:b)}
+  function cut(t){return t.length>190?t.slice(0,185)+'…':t}function sents(x){return x.replace(/\s+/g," ").split(/(?<=[다요음함됨임])\.\s+|(?<=\.)\s+(?=[가-힣A-Z(「■□○●▶·•※-])|\s(?=[①②③④⑤⑥⑦⑧⑨]|\d+\.\s|[■□○●▶•※]\s)/).map(function(t){return t.trim()}).filter(function(t){return t.length>=8&&t.length<=260})}
+  function bestSent(it,ts,intent){var best=null,bs=0;
+    it.s.forEach(function(sec){ if(/서식|사이트/.test(sec.h)) return; sents(sec.x).forEach(function(t){var lt=t.toLowerCase(),sc=0;
+      ts.forEach(function(w){ if(lt.indexOf(w)>=0) sc+=3 });
+      if(intent&&intent.s.test(t)) sc+=5; if(/근거|절차|매뉴얼/.test(sec.h)) sc+=1; if(t.length>200) sc-=1; if(t.length<25) sc-=4;
+      if(sc>bs){bs=sc;best={t:t,h:sec.h}} }) });
+    return bs>=5?best:null}
+  function noData(q){var e=encodeURIComponent(q);
+    return '<p class="nh-ans">아카이브 자료에서는 <b>'+esc(q)+'</b>에 대한 내용을 찾지 못했어요.</p><p>아래에서 찾아보시거나 질문을 조금 바꿔서 다시 물어봐 주세요.</p><div class="nh-fs">'+
+      '<a class="nh-f" href="https://more.goe.go.kr/schoollunch/index.do" target="_blank" rel="noopener"><span class="nh-k">링크</span><span class="nh-ft">경기 미래학교급식 플랫폼(교육급식정보나눔방)</span>↗</a>'+
+      '<a class="nh-f" href="https://www.law.go.kr/LSW/totalSearch.do?query='+e+'" target="_blank" rel="noopener"><span class="nh-k">링크</span><span class="nh-ft">국가법령정보센터에서 「'+esc(q)+'」 찾기</span>↗</a>'+
+      '<a class="nh-f" href="https://www.foodsafetykorea.go.kr/portal/search/total.do?searchTerm='+e+'" target="_blank" rel="noopener"><span class="nh-k">링크</span><span class="nh-ft">식품안전나라에서 찾기</span>↗</a></div>'}
   function answer(q){
     var ts=toks(q); if(!ts.length) return "<p>궁금한 업무나 서식 이름을 넣어 물어봐 주세요. 예: <b>검수서 양식</b>, <b>급식소위원회 몇 번 해?</b></p>";
-    var wantForm=FORMQ.test(q);
+    var wantForm=FORMQ.test(q), intent=null; INTENTS.forEach(function(x){ if(!intent&&x.q.test(q)) intent=x });
     var ranked=DATA.map(function(it){return {it:it,s:score(it,ts)}}).filter(function(x){return x.s>0}).sort(function(a,b){return b.s-a.s}).slice(0,3);
-    if(!ranked.length) return '<p>아카이브 자료에서 <b>'+esc(q)+'</b>에 맞는 내용을 찾지 못했어요. 다른 말로 물어보거나 <a href="forms.html">서식모음</a>·<a href="archive-preview.html">자료실</a>에서 찾아보세요.</p>';
-    var top=ranked[0].it, h='';
-    // 서식 질문이면 서식 먼저
-    var forms=[]; ranked.forEach(function(x){ x.it.f.forEach(function(f){ var m=ts.some(function(t){return f.t.toLowerCase().indexOf(t)>=0}); forms.push({f:f,m:m,it:x.it}) }) });
+    if(!ranked.length||ranked[0].s<6) return noData(q);
+    var blob=(ranked[0].it.n+' '+ranked[0].it.sub+' '+ranked[0].it.s.map(function(x){return x.x}).join(' ')+' '+ranked[0].it.f.map(function(f){return f.t}).join(' ')).toLowerCase(), hit=ts.filter(function(t){return blob.indexOf(t)>=0}).length;
+    if(hit/ts.length<0.5) return noData(q);
+    var top=ranked[0].it, h='', name=top.n.replace(/\(.*\)/,"").trim();
+    // 1) 바로 답
+    var direct='', bs=bestSent(top,ts,intent);
+    var cyMain=(top.cy||"").replace(/\(.*$/,"").trim(), cyNote=((top.cy||"").match(/\((.*)\)/)||[])[1]||"";
+    if(intent&&intent.k==="freq"&&top.cy){ direct='<b>'+esc(josa(name,"은","는"))+' '+esc(cyMain)+'</b> 해야 해요.'+(cyNote?' ('+esc(cyNote)+')':''); if(bs&&!/\d\s*(회|번)|매일|매월|매주/.test(bs.t)) bs=null }
+    else if(intent&&intent.k==="period"&&top.cy){ direct=esc(name)+' 주기 → <b>'+esc(top.cy)+'</b>' }
+    else if(intent&&intent.k==="when"&&top.cy&&/월|학기|초|시기/.test(top.cy)){ direct=esc(name)+' 시기 → <b>'+esc(cyNote||cyMain)+'</b>'; if(bs&&!/\d+\s*월|학기|이전|까지/.test(bs.t)) bs=null }
+    if(bs) direct+=(direct?'<br><span class="nh-sup">':'')+mark(cut(bs.t),ts)+' <span class="nh-src">('+esc(bs.h.replace(/^\S+\s/,"").replace(/\s*2026 공식 점검표 기준/,""))+')</span>'+(direct?'</span>':'');
+    if(direct) h+='<p class="nh-ans">'+direct+'</p>';
+    else if(!wantForm) h+='<p class="nh-ans">질문에 딱 맞는 문장은 찾지 못했지만, <b>'+esc(top.n)+'</b> 자료에 관련 내용이 있어요.</p>';
+    // 2) 서식
+    var forms=[]; ranked.forEach(function(x){ x.it.f.forEach(function(f){ var m=ts.some(function(t){return f.t.toLowerCase().indexOf(t)>=0}); forms.push({f:f,m:m}) }) });
     forms.sort(function(a,b){return (b.m?1:0)-(a.m?1:0)});
-    if(wantForm && forms.length){ h+='<p>찾으시는 서식은 이거예요. 누르면 바로 내려받아져요.</p><div class="nh-fs">'+forms.slice(0,5).map(function(x){return fileBtn(x.f)}).join("")+'</div>' }
-    var sn=snippet(top,ts);
+    if(wantForm && forms.length) h+='<p>찾으시는 서식은 이거예요. 누르면 바로 내려받아져요.</p><div class="nh-fs">'+forms.slice(0,5).map(function(x){return fileBtn(x.f)}).join("")+'</div>';
+    else if(wantForm) h+='<p>이 업무에는 아직 올려 둔 서식이 없어요. 업무 자료에서 참고자료를 확인해 보세요.</p>';
+    // 3) 업무 카드
     h+='<div class="nh-card"><div class="nh-ct"><span class="nh-cat c-'+esc(top.c)+'">'+esc(top.c)+'</span><b>'+esc(top.ic||"")+' '+esc(top.n)+'</b>'+(top.cy?'<small>'+esc(top.cy)+'</small>':'')+'</div>'+
-       (sn?'<p class="nh-sn"><span>'+esc(sn.h)+'</span> '+mark(sn.t,ts)+'</p>':'')+
        (!wantForm&&top.f.length?'<div class="nh-fs">'+top.f.slice(0,3).map(fileBtn).join("")+'</div>':'')+
        '<a class="nh-go" href="archive-preview.html?item='+esc(top.id)+'">업무 자료 전체 보기 →</a></div>';
     if(ranked.length>1) h+='<p class="nh-more">함께 보면 좋은 업무: '+ranked.slice(1).map(function(x){return '<a href="archive-preview.html?item='+esc(x.it.id)+'">'+esc(x.it.n)+'</a>'}).join(" · ")+'</p>';
@@ -52,7 +85,7 @@
   '.nh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nh-chips button{border:1px solid #e7e0d3;background:#fffdf8;border-radius:999px;padding:6px 11px;font:600 13.5px "Noto Sans KR",sans-serif;color:#4a5568;cursor:pointer}'+
   '.nh-fs{display:flex;flex-direction:column;gap:6px;margin:6px 0}.nh-f{display:flex;align-items:center;gap:8px;border:1px solid #c9d6f5;border-radius:10px;padding:7px 10px;text-decoration:none;color:#1d232b;font-weight:700;font-size:14px;background:#fff}.nh-f:hover{border-color:#3d6fd8}.nh-k{flex:none;font-size:11.5px;background:#e8efff;color:#2f58b5;border-radius:5px;padding:1px 6px}.nh-ft{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
   '.nh-card{border-top:1px dashed #e7e0d3;margin-top:6px;padding-top:8px}.nh-card:first-child{border:0;margin:0;padding:0}.nh-ct{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nh-ct small{color:#6b7280;font-size:12.5px}.nh-cat{font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;background:#efeee8}.nh-cat.c-운영{background:#fdf0e1;color:#9a5a17}.nh-cat.c-위생{background:#e8efff;color:#2f58b5}.nh-cat.c-교육{background:#e5f4ea;color:#2c7a47}'+
-  '.nh-sn{font-size:14px;color:#4a5568;margin:6px 0!important}.nh-sn span{font-weight:700;color:#8a6a3a;margin-right:4px}.nh-go{display:inline-block;font-weight:700;font-size:14px;margin-top:2px}.nh-more{font-size:13.5px;color:#6b7280}'+
+  '.nh-ans{font-size:15.5px;background:#f6f2ea;border-radius:10px;padding:9px 11px;margin:0 0 8px!important}.nh-ans b{color:#1d232b}.nh-src{font-size:12.5px;color:#8a6a3a}.nh-sup{display:block;margin-top:6px;font-size:14px;color:#4a5568}.nh-sn{font-size:14px;color:#4a5568;margin:6px 0!important}.nh-sn span{font-weight:700;color:#8a6a3a;margin-right:4px}.nh-go{display:inline-block;font-weight:700;font-size:14px;margin-top:2px}.nh-more{font-size:13.5px;color:#6b7280}'+
   '.nh-in{display:flex;gap:8px;padding:12px;border-top:1px solid #efe9dd;background:#fff}.nh-in input{flex:1;min-width:0;border:1.5px solid #1d232b;border-radius:12px;padding:10px 12px;font:inherit;font-size:15.5px;outline:0}.nh-in button{border:0;background:#2f58b5;color:#fff;border-radius:12px;padding:0 16px;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}'+
   '@media(max-width:640px){.nh-fab{right:14px;bottom:14px;padding:12px 15px}.nh-panel{right:8px;left:8px;width:auto;bottom:76px;height:calc(100vh - 150px)}}';
   var st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
