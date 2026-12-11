@@ -61,12 +61,17 @@
   pn.innerHTML='<div class="nh-top"><img src="assets/chan.png" alt=""><div><b>아카이브 도우미</b><small>아카이브 자료 안에서 답과 서식을 찾아 드려요</small></div><button class="nh-x" aria-label="닫기">×</button></div><div class="nh-msgs" id="nhMsgs"></div><form class="nh-in"><input id="nhIn" placeholder="예: 검수서 양식 어디 있어?" autocomplete="off"><button>보내기</button></form>';
   document.body.appendChild(fab); document.body.appendChild(pn);
   var msgs=pn.querySelector("#nhMsgs"), inp=pn.querySelector("#nhIn");
-  function add(cls, html){ var d=document.createElement("div"); d.className="nh-m "+cls; d.innerHTML=html; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; return d }
+  var SK="na-helper-chat";
+  function save(){ try{ sessionStorage.setItem(SK, JSON.stringify({h:msgs.innerHTML, o:!pn.hidden, v:inp.value})) }catch(e){} }
+  try{ var sv=JSON.parse(sessionStorage.getItem(SK)||"null"); if(sv&&sv.h){ msgs.innerHTML=sv.h; inp.value=sv.v||""; if(sv.o){ pn.hidden=false; setTimeout(function(){msgs.scrollTop=msgs.scrollHeight},0); load() } } }catch(e){}
+  window.addEventListener("pagehide",save);
+  function add(cls, html){ var d=document.createElement("div"); d.className="nh-m "+cls; d.innerHTML=html; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; save(); return d }
   var EX=["검수서 양식","급식소위원회 몇 번 해야 해?","식중독 대책반 기안문","보건증 유효기간","CCP 기록지","학부모 모니터링 가정통신문","온도계 검교정"];
   function hello(){ add("nh-bot",'<p>안녕하세요! 아카이브에 있는 근거·절차·서식 안에서 답을 찾아 드려요.</p><p>업무 이름이나 궁금한 내용을 물어보세요.</p><div class="nh-chips">'+EX.map(function(e){return '<button type="button">'+esc(e)+'</button>'}).join("")+'</div>') }
-  function ask(q){ q=(q||"").trim(); if(!q) return; add("nh-me",esc(q)); inp.value=""; var b=add("nh-bot","<p>찾고 있어요…</p>"); load().then(function(){ b.innerHTML=answer(q); msgs.scrollTop=msgs.scrollHeight }).catch(function(){ b.innerHTML="<p>자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>" }) }
-  fab.onclick=function(){ pn.hidden=!pn.hidden; if(!pn.hidden){ if(!msgs.children.length) hello(); inp.focus(); load() } };
-  pn.querySelector(".nh-x").onclick=function(){ pn.hidden=true };
+  function ask(q){ q=(q||"").trim(); if(!q) return; add("nh-me",esc(q)); inp.value=""; var b=add("nh-bot","<p>찾고 있어요…</p>"); load().then(function(){ b.innerHTML=answer(q); msgs.scrollTop=msgs.scrollHeight; save() }).catch(function(){ b.innerHTML="<p>자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>" }) }
+  fab.onclick=function(){ pn.hidden=!pn.hidden; if(!pn.hidden){ if(!msgs.children.length) hello(); inp.focus(); load() } save() };
+  pn.querySelector(".nh-x").onclick=function(){ pn.hidden=true; save() };
+  inp.addEventListener("input",save);
   pn.querySelector("form").onsubmit=function(e){ e.preventDefault(); ask(inp.value) };
   msgs.addEventListener("click",function(e){ var b=e.target.closest(".nh-chips button"); if(b) ask(b.textContent) });
   window.NAHelper={open:function(q){ pn.hidden=false; if(!msgs.children.length) hello(); if(q) ask(q) }};
