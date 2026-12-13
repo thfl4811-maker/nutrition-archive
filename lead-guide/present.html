@@ -540,6 +540,10 @@ i.soon{font-style:normal;color:var(--E);font-weight:800}
 .tc .top{display:flex;gap:8px}.tc .top .tag{font-size:15px}
 .tc b{font-size:25px;font-weight:900}
 .tc .dlb{font-size:17px;padding:11px 14px}
+
+/* v5 한 번에 보이기 */
+[data-s],[data-s].in{opacity:1!important;transform:none!important;transition:none!important}
+.slide{transition:opacity .25s ease,visibility 0s .25s}.slide.on{transition:opacity .25s ease}
 </style>
 </head>
 <body>
@@ -870,16 +874,17 @@ function paint(){
 function go(i,s){
   i=Math.max(0,Math.min(slides.length-1,i));
   if(i!==cur){stopLive(slides[cur]);slides[cur].classList.remove("on");cur=i;slides[cur].classList.add("on")}
-  step=(s==null?1:s);paint();
+  step=maxStep(cur);paint();
   try{history.replaceState(null,"","#"+(cur+1))}catch(e){}
 }
 var TKORDER=["ch1","ch2","ch3","ch4","ch5","ch7","cases","forms","guide","ask"];
 function tkIdx(){return TKORDER.indexOf($("#tkSite").dataset.hash)}
-function next(){ if(step<maxStep(cur)){step++;paint();return}
+function next(){
   if(slides[cur].dataset.tabs==="tk"){var i=tkIdx(); if(i<TKORDER.length-1){tk(TKORDER[i+1]);return}}
-  if(cur<slides.length-1){go(cur+1,1)} }
-function prev(){ if(slides[cur].dataset.tabs==="tk"&&step>=maxStep(cur)){var i=tkIdx(); if(i>0){tk(TKORDER[i-1]);return}}
-  if(step>1){step--;paint()} else if(cur>0){go(cur-1,maxStep(cur-1))} }
+  if(cur<slides.length-1){go(cur+1); if(slides[cur].dataset.tabs==="tk") tk(TKORDER[0])} }
+function prev(){
+  if(slides[cur].dataset.tabs==="tk"){var i=tkIdx(); if(i>0){tk(TKORDER[i-1]);return}}
+  if(cur>0){go(cur-1)} }
 
 /* 사이트: 새 탭 / 슬라이드 안에서 바로 보기 */
 function siteUrl(hash){return BASE+(hash?"#"+hash:"")}
