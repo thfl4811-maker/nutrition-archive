@@ -1,0 +1,415 @@
+[
+ {
+  "id": "hygiene-guidelines",
+  "name": "위생관리지침 및 자료",
+  "cat": "위생",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "식품안전나라",
+    "https://www.foodsafetykorea.go.kr/main.do",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "학생건강정보센터 - 급식위생",
+    "https://www.schoolhealth.kr/web/search/selectTotalSearchList.do?kwdLogYn=Y&bbsTyCode=BBST01&bbsId=&lstnum1=&pageIndex=1&sortOrder=&pageUnit=10&searchWrd=&dataGbn1=0210",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "식중독조기경보시스템",
+    "https://ews.foodsafetykorea.go.kr/",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "식중독 예측지도",
+    "https://poisonmap.mfds.go.kr/main.do",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "한국식품안전관리인증원",
+    "https://www.haccp.or.kr/",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "공공급식통합플랫폼 - 식중독 정보",
+    "https://ns.eat.co.kr/NeaT/eats/index.html",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "식품안전정보포털",
+    "http://www.foodsafetykorea.go.kr/",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "식품의약품안전처",
+    "http://www.mfds.go.kr/",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "e-나라지표",
+    "http://www.index.go.kr/",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "menu-inspection",
+  "name": "식단검토 및 검수",
+  "cat": "위생",
+  "r": [
+   [
+    "💞 매뉴얼",
+    "검수 시 유의사항",
+    "http://www.kolas.go.kr/usr/inf/srh/InfoCrrcInsttSearchList.d",
+    "http://www.kolas.go.kr/usr/inf/srh/InfoCrrcInsttSearchList.do",
+    "ilink"
+   ]
+  ]
+ },
+ {
+  "id": "hygiene-education-cert",
+  "name": "위생교육 수료증",
+  "cat": "위생",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "KDA 영양사 법정교육센터",
+    "https://www.kdaedu.or.kr/",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "(사)한국조리사협회중앙회",
+    "https://ikcaedu.kr/happy_member_login.php",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "food-poisoning-team",
+  "name": "식중독 대책반",
+  "cat": "위생",
+  "r": [
+   [
+    "🖇️ 식중독 주의 정보",
+    "",
+    "",
+    "https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do",
+    "vimg"
+   ],
+   [
+    "🖇️ 식중독 주의 정보",
+    "",
+    "",
+    "https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?menu_no=4423&bbs_no=bbs405&ntctxt_no=1105955&menu_grp=MENU_NEW02",
+    "vimg"
+   ],
+   [
+    "🖇️ 식중독 주의 정보",
+    "",
+    "",
+    "https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?menu_no=4423&bbs_no=bbs405&ntctxt_no=1105955&menu_grp=MENU_NEW02",
+    "vimg"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "식품안전나라 - 식중독 정보",
+    "https://www.foodsafetykorea.go.kr/portal/board/board.do?menu_grp=MENU_NEW02&menu_no=4423",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "식중독 예측지도",
+    "https://poisonmap.mfds.go.kr/main.do",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "식중독조기경보시스템 (로그인)",
+    "https://ews.foodsafetykorea.go.kr/user/loginForm.do?error=no_session",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "milk-program",
+  "name": "우유",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "학교우유급식",
+    "http://www.schoolmilk.or.kr/smis/smishome/main/main.html",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "school-committee-review",
+  "name": "학교운영위원회 심의자료",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "경기도교육청 - 초등 학교급식",
+    "https://www.goe.go.kr/goe/cm/cntnts/cntntsView.do?mi=10556&cntntsId=1467",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "nutrition-education-plan",
+  "name": "영양 식생활 교육 계획서",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "경기도교육청 - 초등 학교급식",
+    "https://www.goe.go.kr/goe/cm/cntnts/cntntsView.do?mi=10556&cntntsId=1467",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "lunch-subcommittee",
+  "name": "급식소위원회",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "경기도교육청 자료실",
+    "https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?bbsId=2465&nttSn=1058038&mi=10961",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "allergy-labeling",
+  "name": "알레르기 유발식품 표시제",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "식품안전나라 - 알레르기 유발 식품 표시 안내",
+    "https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?menu_no=3120&bbs_no=bbs001&ntctxt_no=1091412",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "livestock-grading",
+  "name": "축산물등급표시제",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "축산물품질평가원 (축산물검수 원패스)",
+    "https://www.ekape.or.kr/index.do",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "축산물이력제",
+    "https://mtrace.go.kr/",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "수입축산물 이력관리시스템 MEATWATCH",
+    "https://meatwatch.go.kr/cs/cpt/selectCnsmrMain.do",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "국립농산물품질관리원",
+    "http://www.naqs.go.kr/",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "food-survey",
+  "name": "학교급식 설문조사",
+  "cat": "운영",
+  "r": [
+   [
+    "🤖 AI 도구",
+    "",
+    "AI학교급식 설문조사 웹앱정책실행연구회 개발바로가기 ↗",
+    "https://thfl4811-maker.github.io/meal-survey/",
+    "vtool"
+   ]
+  ]
+ },
+ {
+  "id": "operation-plan",
+  "name": "학교급식 운영계획서",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "경기도교육청 - 초등 학교급식",
+    "https://www.goe.go.kr/goe/cm/cntnts/cntntsView.do?mi=10556&cntntsId=1467",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "한국영양학회",
+    "https://www.kns.or.kr",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "market-research",
+  "name": "시장조사 /현품설명서",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "학교급식 식재료 가격정보 시스템",
+    "https://www.sfic.go.kr/sfic/sfic-ui-u061",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "축산유통정보 다봄",
+    "https://www.ekapepia.com",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "카미스 (농산물유통정보)",
+    "https://kamis.or.kr/customer/main/main.do",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "standard-recipe",
+  "name": "표준레시피",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "교육부 학생건강정보센터",
+    "https://www.schoolhealth.kr",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "학교급식 통합플랫폼",
+    "https://www.sfic.go.kr/sfic/sfic-ui-u032",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "월별 제철농수산물 (aT 한국농수산식품유통공사)",
+    "https://www.kamis.or.kr/customer/trend/product/product.do",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "이달의 제철 농식품 (농식품누리집)",
+    "https://www.foodnuri.go.kr/portal/bbs/B0000283/list.do",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "지역 특산물 식재료 (농사로)",
+    "https://nongsaro.go.kr/portal/ps/psz/psza/contentMain.ps?menuId=PS03343",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "이달의 제철 농산물 포스터 (농식품누리집)",
+    "https://www.foodnuri.go.kr/portal/bbs/B0000299/list.do?menuNo=300106",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "경기도농수산진흥원 블로그",
+    "https://blog.naver.com/ggaf2007",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "origin-nutrition-labeling",
+  "name": "원산지 및 영양량 표시제",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "국립농산물품질관리원",
+    "https://www.naqs.go.kr/hp/main/main.do",
+    "rsc"
+   ],
+   [
+    "🌿 참고사이트",
+    "",
+    "국립수산물품질관리원",
+    "https://www.nfqs.go.kr/hpmg/",
+    "rsc"
+   ]
+  ]
+ },
+ {
+  "id": "facility-improvement",
+  "name": "시설개선비",
+  "cat": "운영",
+  "r": [
+   [
+    "🌿 참고사이트",
+    "",
+    "학교급식 기계·기구 관리 매뉴얼",
+    "https://www.ice.go.kr/icefood/cm/cntnts/cntntsView.do?mi=10770&cntntsId=604",
+    "rsc"
+   ]
+  ]
+ }
+]
