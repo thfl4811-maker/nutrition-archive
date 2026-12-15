@@ -96,7 +96,13 @@
   var OK = false; try { OK = localStorage.getItem('na_ok') === '1'; } catch (e) {}
   function setOk(v) { try { v ? localStorage.setItem('na_ok', '1') : localStorage.removeItem('na_ok'); } catch (e) {} }
   // 이미 승인된 적 있는 기기는 확인 화면 없이 바로 보여주고, 뒤에서 확인만 한다
-  if (GATE && !OK) showGate('<p style="text-align:center;margin:20px 0">로그인 정보를 확인하고 있어요…</p>');
+  // 처음 기기: 빈 바탕만 먼저 덮고, 1.5초 넘게 걸릴 때만 '확인 중' 카드를 보여준다
+  if (GATE && !OK) {
+    document.documentElement.classList.add('na-locked');
+    var cover = function () { if (!document.getElementById('na-gate')) { var g = gateEl(); g.innerHTML = ''; gateOpen = true; } };
+    if (document.body) cover(); else document.addEventListener('DOMContentLoaded', cover);
+    setTimeout(function () { var g = document.getElementById('na-gate'); if (g && !g.innerHTML) showGate('<p style="text-align:center;margin:20px 0">로그인 정보를 확인하고 있어요…</p>'); }, 1500);
+  }
 
   /* ---------- 상단 메뉴 로그인 버튼 ---------- */
   var navBox = null;

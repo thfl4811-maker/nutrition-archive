@@ -74,6 +74,7 @@ tr.u{cursor:pointer}tr.u:hover td{background:#faf6ee}
     <p>연수가 끝나면 '새 링크 만들기'로 바꾸거나 '연수 링크 끄기'로 이전 링크를 막으세요. 막힌 링크로 들어오면 승인 요청으로 넘어가요.</p>
     <div class="url" id="joinUrl">-</div>
     <div class="row"><button class="btn k" id="jCopy">링크 복사</button><button class="btn" id="jNew">새 링크 만들기</button><button class="btn r" id="jOff">연수 링크 끄기</button><span class="note" id="jInfo"></span></div>
+    <div class="note" id="jHist" style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
   </div>
 
   <div class="card"><div class="ch"><h2>⏳ 승인 대기 <span id="pCnt" class="note"></span></h2>
@@ -139,6 +140,8 @@ const DAY = 864e5;
 const toMs = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : (typeof t === "string" ? Date.parse(t) : 0));
 const ago = ms => { if (!ms) return "-"; const d = Date.now() - ms, m = Math.floor(d / 6e4); if (m < 1) return "방금"; if (m < 60) return m + "분 전"; const h = Math.floor(m / 60); if (h < 24) return h + "시간 전"; const dd = Math.floor(h / 24); return dd < 30 ? dd + "일 전" : new Date(ms).toLocaleDateString("ko-KR"); };
 const kday = (ms) => new Date(ms + 9 * 36e5).toISOString().slice(0, 10);
+const kdate = ms => { const d = new Date(ms + 9 * 36e5); return d.getUTCFullYear() + "." + (d.getUTCMonth() + 1) + "." + d.getUTCDate(); };
+const jlabel = c => { const h = (JOIN && JOIN.history) || []; const x = h.find(e => e.code === c); if (x) return x.label; return jd(c); };
 const jd = c => { const m = String(c || "").match(/-(\d{2})(\d{2})(\d{2})$/); return m ? `20${m[1]}.${+m[2]}.${+m[3]}` : ""; };
 const catOf = c => ["운영", "위생", "교육"].includes(c) ? c : "기타";
 
@@ -186,20 +189,25 @@ function renderJoin() {
   $("#joinUrl").innerHTML = on ? esc(SITE + "?join=" + JOIN.code) : '<span class="off">연수 링크가 꺼져 있어요</span>';
   $("#jCopy").disabled = !on; $("#jOff").disabled = !on;
   $("#jNew").textContent = on ? "새 링크 만들기" : "연수 링크 만들기";
-  $("#jInfo").textContent = on && JOIN.at ? "만든 때: " + new Date(toMs(JOIN.at)).toLocaleString("ko-KR") + " · 이 링크로 가입 " + U.filter(u => u.joinCode === JOIN.code).length + "명" : "";
+  $("#jInfo").textContent = on && JOIN.at ? (JOIN.label ? "[" + JOIN.label + "] " : "") + "만든 때: " + new Date(toMs(JOIN.at)).toLocaleString("ko-KR") + " · 이 링크로 가입 " + U.filter(u => u.joinCode === JOIN.code).length + "명" : "";
+  const h = ((JOIN && JOIN.history) || []).slice().reverse();
+  $("#jHist").innerHTML = h.length ? "<b>지난 연수 링크</b> " + h.map(e => `<span class="pill${e.code === (JOIN && JOIN.code) ? " join" : ""}">${esc(e.label)} · ${U.filter(u => u.joinCode === e.code).length}명${e.code === (JOIN && JOIN.code) ? " (사용 중)" : ""}</span>`).join(" ") : "";
 }
 $("#jCopy").onclick = () => navigator.clipboard.writeText(SITE + "?join=" + JOIN.code).then(() => toast("링크를 복사했어요"));
 let armNew = 0, armOff = 0;
 $("#jNew").onclick = async () => {
   if (JOIN && JOIN.code && Date.now() - armNew > 4000) { armNew = Date.now(); toast("한 번 더 누르면 이전 링크가 막히고 새 링크가 만들어져요"); return; }
-  const code = newCode();
-  await F.setDoc(F.doc(db, "na_config/join"), { code, at: F.serverTimestamp() });
-  JOIN = { code, at: Date.now() }; renderJoin(); toast("새 링크를 만들었어요");
+  const code = newCode(), today = kdate(Date.now()), hist = ((JOIN && JOIN.history) || []).slice();
+  const nth = hist.filter(e => e.day === today).length + 1, label = today + " " + nth + "차";
+  hist.push({ code, day: today, label, at: Date.now() });
+  await F.setDoc(F.doc(db, "na_config/join"), { code, at: F.serverTimestamp(), label, history: hist });
+  JOIN = { code, at: Date.now(), label, history: hist }; renderJoin(); renderUsers(); toast(label + " 링크를 만들었어요");
 };
 $("#jOff").onclick = async () => {
   if (Date.now() - armOff > 4000) { armOff = Date.now(); toast("한 번 더 누르면 연수 링크가 꺼져요"); return; }
-  await F.setDoc(F.doc(db, "na_config/join"), { code: "", at: F.serverTimestamp() });
-  JOIN = { code: "" }; renderJoin(); toast("연수 링크를 껐어요");
+  const hist = (JOIN && JOIN.history) || [];
+  await F.setDoc(F.doc(db, "na_config/join"), { code: "", at: F.serverTimestamp(), label: "", history: hist });
+  JOIN = { code: "", history: hist }; renderJoin(); toast("연수 링크를 껐어요");
 };
 
 /* ---------- 승인 ---------- */
@@ -246,7 +254,7 @@ function renderUsers() {
   $("#uCnt").textContent = arr.length + "명";
   $("#users").innerHTML = `<tr><th>선생님</th><th>교육지원청</th><th>들어온 길</th><th>방문</th><th>내려받기</th><th>마지막 접속</th><th></th></tr>` +
     (arr.slice(0, 600).map(u => {
-      const via = u.blocked ? '<span class="pill blk">차단</span>' : u.via === "join" ? `<span class="pill join">연수 링크${jd(u.joinCode) ? " · " + jd(u.joinCode) : ""}</span>` : '<span class="pill appr">개별 승인</span>';
+      const via = u.blocked ? '<span class="pill blk">차단</span>' : u.via === "join" ? `<span class="pill join">연수 링크${jlabel(u.joinCode) ? " · " + jlabel(u.joinCode) : ""}</span>` : '<span class="pill appr">개별 승인</span>';
       const jdt = u.joinedAt ? `<br><small class="note">가입 ${new Date(toMs(u.joinedAt)).toLocaleDateString("ko-KR")}</small>` : "";
       const det = open[u.uid] ? `<tr class="det"><td colspan="7">${detail(u)}</td></tr>` : "";
       return `<tr class="u" data-u="${u.uid}"><td class="who"><b>${esc(u.name)}</b><small>${esc(u.school)} · ${esc(u.email)}</small></td><td>${esc(u.office)}</td><td>${via}${jdt}</td><td>${u.visits || 0}</td><td><b>${u.downloads || 0}</b></td><td>${ago(toMs(u.lastAt))}</td><td>${u.blocked ? `<button class="btn s" data-ub="${u.uid}">차단 해제</button>` : `<button class="btn r s" data-b="${u.uid}">차단</button>`}</td></tr>` + det;
@@ -309,7 +317,7 @@ function renderOffices() {
 $("#csv").onclick = () => {
   const f = ms => ms ? new Date(ms).toLocaleString("ko-KR", { hour12: false }) : "";
   const rows = [["이름", "학교", "교육지원청", "이메일", "들어온 길", "가입일", "마지막 접속", "방문", "내려받기", "상태", "받은 자료"]].concat(
-    U.map(u => [u.name, u.school, u.office, u.email, u.via === "join" ? "연수 링크" + (jd(u.joinCode) ? "(" + jd(u.joinCode) + ")" : "") : "개별 승인", f(toMs(u.joinedAt)), f(toMs(u.lastAt)), u.visits || 0, u.downloads || 0, u.blocked ? "차단" : "이용", dlList(u).map(x => x.name + "(" + (x.n || 1) + ")").join(" / ")]));
+    U.map(u => [u.name, u.school, u.office, u.email, u.via === "join" ? "연수 링크" + (jlabel(u.joinCode) ? "(" + jlabel(u.joinCode) + ")" : "") : "개별 승인", f(toMs(u.joinedAt)), f(toMs(u.lastAt)), u.visits || 0, u.downloads || 0, u.blocked ? "차단" : "이용", dlList(u).map(x => x.name + "(" + (x.n || 1) + ")").join(" / ")]));
   const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
