@@ -81,6 +81,7 @@
   }
   function showGate(html) {
     if (!GATE) return;
+    if (html.indexOf('확인하고 있어요') < 0 && html.indexOf('접속이 몰리고') < 0 && html.indexOf('불러오지 못했어요') < 0) setOk(false);
     gateOpen = true;
     document.documentElement.classList.add('na-locked');
     var run = function () { gateEl().innerHTML = card(html); };
@@ -92,7 +93,10 @@
     var g = document.getElementById('na-gate'); if (g) g.remove();
   }
   var HOME = '<a class="ng-link" href="' + BASE + 'index.html">첫 화면으로 돌아가기</a>';
-  if (GATE) showGate('<p style="text-align:center;margin:20px 0">확인하고 있어요…</p>');
+  var OK = false; try { OK = localStorage.getItem('na_ok') === '1'; } catch (e) {}
+  function setOk(v) { try { v ? localStorage.setItem('na_ok', '1') : localStorage.removeItem('na_ok'); } catch (e) {} }
+  // 이미 승인된 적 있는 기기는 확인 화면 없이 바로 보여주고, 뒤에서 확인만 한다
+  if (GATE && !OK) showGate('<p style="text-align:center;margin:20px 0">로그인 정보를 확인하고 있어요…</p>');
 
   /* ---------- 상단 메뉴 로그인 버튼 ---------- */
   var navBox = null;
@@ -140,7 +144,7 @@
       throw e;
     });
   }
-  function logout() { return M.A.signOut(auth).then(function () { location.reload(); }); }
+  function logout() { setOk(false); return M.A.signOut(auth).then(function () { location.reload(); }); }
   window.NA_AUTH = { login: function () { return login(); }, logout: function () { return logout(); }, get user() { return user; }, get member() { return member; }, get isAdmin() { return isAdmin; } };
 
   function renderNav() {
@@ -285,6 +289,7 @@
 
   /* ---------- 입장 ---------- */
   function enter() {
+    setOk(true);
     hideGate();
     renderNav();
     clearJoin();
