@@ -152,6 +152,11 @@
   }
   function logout() { setOk(false); return M.A.signOut(auth).then(function () { location.reload(); }); }
   window.NA_AUTH = { login: function () { return login(); }, logout: function () { return logout(); }, get user() { return user; }, get member() { return member; }, get isAdmin() { return isAdmin; },
+    saveNeis: function (v) {
+      if (!M || !user || !member || member.frame) return;
+      var F = M.F; member.neis = v || null;
+      F.updateDoc(F.doc(db, 'na_members/' + user.uid), { neis: v || null }).catch(function () {});
+    },
     logQ: function (q, found) {
       if (!M || !user) return;
       q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 100); if (q.length < 2) return;
@@ -202,7 +207,12 @@
         showGate('<div class="ng-lock">⛔</div><h1>이용이 제한되었어요</h1><p>이 계정은 영양아카이브 이용이 제한되어 있어요. 문의는 관리자에게 해 주세요.</p><button class="ng-btn" id="ng-out">다른 계정으로 로그인</button>' + HOME);
         bindOut(); return;
       }
-      if (m || isAdmin) { member = m; enter(); return; }
+      if (!m && isAdmin) {
+        var F0 = M.F, me0 = { name: u.displayName || '관리자', school: '', office: '', email: u.email || '', consent: true, via: 'admin', blocked: false, visits: 0, downloads: 0 };
+        F0.setDoc(F0.doc(db, 'na_members/' + u.uid), Object.assign({}, me0, { joinedAt: F0.serverTimestamp(), lastAt: F0.serverTimestamp() })).catch(function () {});
+        m = me0;
+      }
+      if (m) { member = m; enter(); return; }
       return getDocData('na_requests/' + u.uid).then(function (r) {
         var code = joinCode();
         if (r && r.status === 'pending' && !code) { renderNav(); showPending(r); return; }
@@ -303,6 +313,7 @@
   function enter() {
     setOk(true);
     hideGate();
+    try { document.dispatchEvent(new CustomEvent('na-ready', { detail: member || {} })); } catch (e) {}
     renderNav();
     clearJoin();
     if (IN_FRAME || !member) return;
