@@ -28,6 +28,57 @@
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var BASE = location.pathname.replace(/[^/]*$/, '');
 
+  /* ---------- 개인 체크 기록을 계정에 저장 (본인만) ---------- */
+  var SYNC_KEYS = ['na-annual', 'na-chk', 'gubsik-done', 'na-calhide'];
+  var syncQ = {}, syncTm = null, syncReady = false, syncApplying = false;
+  try {
+    var _set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      _set.apply(this, arguments);
+      try {
+        if (this === window.localStorage && !syncApplying && syncReady && SYNC_KEYS.indexOf(k) > -1) {
+          _set.call(localStorage, 'na_sync_ts', String(Date.now()));
+          syncQ[k] = String(v); flushSync();
+        }
+      } catch (e) {}
+    };
+  } catch (e) {}
+  function flushSync() {
+    clearTimeout(syncTm);
+    syncTm = setTimeout(function () {
+      if (!M || !user || !Object.keys(syncQ).length) return;
+      var F = M.F, d = { updatedAt: Date.now(), data: {} };
+      Object.keys(syncQ).forEach(function (k) { d.data[k] = syncQ[k]; }); syncQ = {};
+      F.setDoc(F.doc(db, 'na_prefs/' + user.uid), d, { merge: true }).catch(function () {});
+    }, 1200);
+  }
+  function startSync() {
+    if (!M || !user || syncReady) return;
+    var switched = false;
+    try {
+      var ou = localStorage.getItem('na_sync_uid');
+      if (ou && ou !== user.uid) { syncApplying = true; SYNC_KEYS.forEach(function (k) { if (localStorage.getItem(k) != null) switched = true; localStorage.removeItem(k); }); localStorage.removeItem('na_sync_ts'); syncApplying = false; }
+      localStorage.setItem('na_sync_uid', user.uid);
+    } catch (e) {}
+    M.F.getDoc(M.F.doc(db, 'na_prefs/' + user.uid)).then(function (s) {
+      var r = s.exists() ? s.data() : null, lt = +(localStorage.getItem('na_sync_ts') || 0), changed = switched;
+      if (r && r.data && (r.updatedAt || 0) > lt) {
+        syncApplying = true;
+        Object.keys(r.data).forEach(function (k) { if (SYNC_KEYS.indexOf(k) > -1 && localStorage.getItem(k) !== r.data[k]) { localStorage.setItem(k, r.data[k]); changed = true; } });
+        localStorage.setItem('na_sync_ts', String(r.updatedAt));
+        syncApplying = false;
+      } else if (!r || (lt && (r.updatedAt || 0) < lt)) {
+        SYNC_KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v != null) syncQ[k] = v; });
+      }
+      syncReady = true;
+      if (Object.keys(syncQ).length) flushSync();
+      if (changed && !IN_FRAME) {
+        var fk = 'na_sync_reload_' + user.uid;
+        try { if (!sessionStorage.getItem(fk)) { sessionStorage.setItem(fk, '1'); location.reload(); } } catch (e) {}
+      }
+    }).catch(function () { syncReady = true; });
+  }
+
   /* ---------- 연수 코드 보관 ---------- */
   try {
     var jq = new URLSearchParams(location.search).get('join');
@@ -150,7 +201,7 @@
       throw e;
     });
   }
-  function logout() { setOk(false); try { Object.keys(localStorage).filter(function (k) { return k.indexOf('insp2026:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} return M.A.signOut(auth).then(function () { location.reload(); }); }
+  function logout() { setOk(false); try { syncApplying = true; SYNC_KEYS.concat(['na_sync_ts', 'na_sync_uid']).forEach(function (k) { localStorage.removeItem(k); }); syncApplying = false; } catch (e) {} try { Object.keys(localStorage).filter(function (k) { return k.indexOf('insp2026:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} return M.A.signOut(auth).then(function () { location.reload(); }); }
   window.NA_AUTH = { login: function () { return login(); }, logout: function () { return logout(); }, get user() { return user; }, get member() { return member; }, get isAdmin() { return isAdmin; },
     saveNeis: function (v) {
       if (!M || !user || !member || member.frame) return;
@@ -220,7 +271,7 @@
       bindLoginBtn();
       return;
     }
-    if (IN_FRAME) { member = { frame: true }; try { document.dispatchEvent(new CustomEvent('na-ready', { detail: { frame: true } })); } catch (e) {} return; }
+    if (IN_FRAME) { member = { frame: true }; startSync(); try { document.dispatchEvent(new CustomEvent('na-ready', { detail: { frame: true } })); } catch (e) {} return; }
     getDocData('na_members/' + u.uid, true).then(function (m) {
       if (m && m.blocked) {
         renderNav();
@@ -332,6 +383,7 @@
   /* ---------- 입장 ---------- */
   function enter() {
     setOk(true);
+    startSync();
     hideGate();
     try { document.dispatchEvent(new CustomEvent('na-ready', { detail: member || {} })); } catch (e) {}
     renderNav();
