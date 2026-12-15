@@ -261,7 +261,7 @@ function renderUsers() {
   $("#uCnt").textContent = arr.length + "명";
   $("#users").innerHTML = `<tr><th>선생님</th><th>교육지원청</th><th>들어온 길</th><th>방문</th><th>내려받기</th><th>마지막 접속</th><th></th></tr>` +
     (arr.slice(0, 600).map(u => {
-      const via = u.blocked ? '<span class="pill blk">차단</span>' : u.via === "admin" ? '<span class="pill">관리자</span>' : u.via === "join" ? `<span class="pill join">연수 링크${jlabel(u.joinCode) ? " · " + jlabel(u.joinCode) : ""}</span>` : '<span class="pill appr">개별 승인</span>';
+      const via = u.blocked ? '<span class="pill blk">차단</span>' : (u.via === "admin" || ADMINS.includes(u.email)) ? '<span class="pill">관리자</span>' : u.via === "join" ? `<span class="pill join">연수 링크${jlabel(u.joinCode) ? " · " + jlabel(u.joinCode) : ""}</span>` : '<span class="pill appr">개별 승인</span>';
       const jdt = u.joinedAt ? `<br><small class="note">가입 ${new Date(toMs(u.joinedAt)).toLocaleDateString("ko-KR")}</small>` : "";
       const det = open[u.uid] ? `<tr class="det"><td colspan="7">${detail(u)}</td></tr>` : "";
       return `<tr class="u" data-u="${u.uid}"><td class="who"><b>${esc(u.name)}</b><small>${esc(u.school)} · ${esc(u.email)}</small></td><td>${esc(u.office)}</td><td>${via}${jdt}</td><td>${u.visits || 0}</td><td><b>${u.downloads || 0}</b></td><td>${ago(toMs(u.lastAt))}</td><td>${u.blocked ? `<button class="btn s" data-ub="${u.uid}">차단 해제</button>` : `<button class="btn r s" data-b="${u.uid}">차단</button>`}</td></tr>` + det;
