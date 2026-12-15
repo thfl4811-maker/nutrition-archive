@@ -117,7 +117,7 @@
   function add(cls, html){ var d=document.createElement("div"); d.className="nh-m "+cls; d.innerHTML=html; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; save(); return d }
   var EX=["검수서 양식","급식소위원회 몇 번 해야 해?","식중독 대책반 기안문","보건증 유효기간","CCP 기록지","학부모 모니터링 가정통신문","온도계 검교정"];
   function hello(){ add("nh-bot",'<p>안녕하세요! 아카이브에 있는 근거·절차·서식 안에서 답을 찾아 드려요.</p><p>업무 이름이나 궁금한 내용을 물어보세요.</p><div class="nh-chips">'+EX.map(function(e){return '<button type="button">'+esc(e)+'</button>'}).join("")+'</div>') }
-  function ask(q){ q=(q||"").trim(); if(!q) return; add("nh-me",esc(q)); inp.value=""; var b=add("nh-bot","<p>찾고 있어요…</p>"); load().then(function(){ b.innerHTML=answer(q); msgs.scrollTop=msgs.scrollHeight; save() }).catch(function(){ b.innerHTML="<p>자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>" }) }
+  function ask(q){ q=(q||"").trim(); if(!q) return; add("nh-me",esc(q)); inp.value=""; var b=add("nh-bot","<p>찾고 있어요…</p>"); load().then(function(){ var ah=answer(q); b.innerHTML=ah; msgs.scrollTop=msgs.scrollHeight; save(); try{ window.NA_AUTH&&NA_AUTH.logQ&&NA_AUTH.logQ(q, !/에 대한 내용을 찾지 못했어요/.test(ah)) }catch(e){} }).catch(function(){ b.innerHTML="<p>자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>" }) }
   fab.onclick=function(){ pn.hidden=!pn.hidden; if(!pn.hidden){ if(!msgs.children.length) hello(); inp.focus(); load() } save() };
   pn.querySelector(".nh-x").onclick=function(){ pn.hidden=true; save() };
   inp.addEventListener("input",save);

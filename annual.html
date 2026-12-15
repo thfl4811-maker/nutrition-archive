@@ -67,7 +67,7 @@ ul.kl{list-style:none;margin:0 0 8px;padding:0 0 0 4px}ul.kl li{display:flex;gap
 </head>
 <body>
 <header id="siteNav" data-active="annual"></header>
-<script src="nav.js?v=20261211b"></script><script src="na-auth.js?v=20261215c" data-gate="1"></script>
+<script src="nav.js?v=20261211b"></script><script src="na-auth.js?v=20261215d" data-gate="1"></script>
 <main class="wrap wide">
   <section class="hero">
     <div class="eyebrow">영양교사 업무 아카이브 · 연간업무계획</div>
@@ -122,6 +122,6 @@ document.getElementById("subtabs").addEventListener("click",e=>{const b=e.target
 document.getElementById("reset").onclick=()=>{if(confirm("체크 표시를 모두 지울까요?")){CK={};ST.set(CK);render()}};
 Promise.all([fetch("data/annual.json?v=20261211e").then(r=>r.json()),fetch("data/forms.json?v=20261213b").then(r=>r.json()),fetch("data/search.json?v=20261211e").then(r=>r.json())]).then(([a,f,s])=>{A=a;f.forEach(it=>FORMS[it.id]=it.f);s.forEach(it=>NAMES[it.id]=it.n);const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h;render()});
 </script>
-<script src="helper.js?v=20261215a"></script>
+<script src="helper.js?v=20261215b"></script>
 </body>
 </html>

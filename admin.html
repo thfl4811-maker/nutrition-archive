@@ -91,6 +91,11 @@ tr.u{cursor:pointer}tr.u:hover td{background:#faf6ee}
     <div class="row"><input class="q" id="fq" placeholder="자료명·페이지 검색"><div class="tabs" id="fTabs"><button data-k="" class="on">전체</button><button data-k="운영">운영</button><button data-k="위생">위생</button><button data-k="교육">교육</button></div></div></div>
     <div class="scroll"><table id="files"></table></div></div>
 
+  <div class="card"><div class="ch"><h2>💬 아카이브 도우미 질문 <span id="qCnt" class="note"></span></h2>
+    <div class="row"><input class="q" id="qq" placeholder="질문 검색"><div class="tabs" id="qTabs"><button data-k="all" class="on">많이 나온 질문</button><button data-k="miss">답 못 한 질문</button></div></div></div>
+    <p class="note" style="margin:0 0 8px">이름 없이 질문 내용만 모아요. 답 못 한 질문을 보고 비슷한 말·답·자료 연결을 채우면 도우미가 점점 잘 찾게 돼요. 다 반영한 질문은 '정리'를 눌러 목록에서 지우세요.</p>
+    <div class="scroll" style="max-height:420px"><table id="qs"></table></div></div>
+
   <div class="grid2">
     <div class="card"><div class="ch"><h2>📈 최근 30일 접속한 선생님</h2><span class="note" id="barNote"></span></div><div class="bars" id="bars"></div><div class="blab" id="blab"></div></div>
     <div class="card"><div class="ch"><h2>🏫 교육지원청별 이용</h2></div><div class="scroll" style="max-height:260px"><table id="offices"></table></div></div>
@@ -135,7 +140,7 @@ A.onAuthStateChanged(auth, user => {
 });
 
 /* ---------- 데이터 ---------- */
-let U = [], R = [], JOIN = null;
+let U = [], R = [], JOIN = null, Q = [];
 const DAY = 864e5;
 const toMs = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : (typeof t === "string" ? Date.parse(t) : 0));
 const ago = ms => { if (!ms) return "-"; const d = Date.now() - ms, m = Math.floor(d / 6e4); if (m < 1) return "방금"; if (m < 60) return m + "분 전"; const h = Math.floor(m / 60); if (h < 24) return h + "시간 전"; const dd = Math.floor(h / 24); return dd < 30 ? dd + "일 전" : new Date(ms).toLocaleDateString("ko-KR"); };
@@ -148,11 +153,13 @@ const catOf = c => ["운영", "위생", "교육"].includes(c) ? c : "기타";
 async function load() {
   $("#upd").textContent = "불러오는 중…";
   try {
-    const [us, rs, js] = await Promise.all([
+    const [us, rs, js, qs] = await Promise.all([
       F.getDocs(F.collection(db, "na_members")),
       F.getDocs(F.query(F.collection(db, "na_requests"), F.where("status", "==", "pending"))),
-      F.getDoc(F.doc(db, "na_config/join"))
+      F.getDoc(F.doc(db, "na_config/join")),
+      F.getDocs(F.collection(db, "na_questions")).catch(() => ({ docs: [] }))
     ]);
+    Q = qs.docs.map(d => ({ id: d.id, ...d.data() }));
     U = us.docs.map(d => ({ uid: d.id, ...d.data() }));
     R = rs.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => toMs(a.at) - toMs(b.at));
     JOIN = js.exists() ? js.data() : null;
@@ -165,7 +172,7 @@ async function load() {
 }
 $("#reload").onclick = load;
 
-function render() { renderKpi(); renderJoin(); renderPend(); renderUsers(); renderFiles(); renderBars(); renderOffices(); }
+function render() { renderQ(); renderKpi(); renderJoin(); renderPend(); renderUsers(); renderFiles(); renderBars(); renderOffices(); }
 
 function renderKpi() {
   const now = Date.now(), act = U.filter(u => !u.blocked);
@@ -312,6 +319,25 @@ function renderOffices() {
   const m = {}; U.forEach(u => { const k = u.office || "-"; (m[k] = m[k] || { n: 0, d: 0 }); m[k].n++; m[k].d += u.downloads || 0; });
   $("#offices").innerHTML = `<tr><th>교육지원청</th><th>인원</th><th>내려받기</th></tr>` + (Object.entries(m).sort((a, b) => b[1].n - a[1].n).map(([k, o]) => `<tr><td style="font-weight:700">${esc(k)}</td><td>${o.n}</td><td>${o.d}</td></tr>`).join("") || `<tr><td colspan="3" class="empty">-</td></tr>`);
 }
+
+/* ---------- 도우미 질문 ---------- */
+let qTab = "all";
+function renderQ() {
+  const q = $("#qq").value.trim().toLowerCase();
+  const arr = Q.filter(x => (qTab === "miss" ? (x.miss || 0) > 0 : true) && (!q || String(x.q).toLowerCase().includes(q)))
+    .sort((a, b) => qTab === "miss" ? (b.miss || 0) - (a.miss || 0) || toMs(b.last) - toMs(a.last) : (b.n || 0) - (a.n || 0) || toMs(b.last) - toMs(a.last));
+  $("#qCnt").textContent = Q.length + "개 · 답 못 한 질문 " + Q.filter(x => (x.miss || 0) > 0).length + "개";
+  $("#qs").innerHTML = `<tr><th>질문</th><th>물어본 횟수</th><th>못 찾은 횟수</th><th>마지막</th><th></th></tr>` +
+    (arr.slice(0, 300).map(x => `<tr><td style="font-weight:700">${esc(x.q)}</td><td>${x.n || 0}</td><td>${x.miss ? `<b style="color:var(--red)">${x.miss}</b>` : "0"}</td><td style="color:var(--sub)">${ago(toMs(x.last))}</td><td><button class="btn s" data-qd="${x.id}">정리</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">아직 모인 질문이 없어요.</td></tr>`);
+}
+$("#qq").oninput = renderQ;
+$("#qTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; qTab = b.dataset.k; $("#qTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderQ(); };
+$("#qs").onclick = async e => {
+  const b = e.target.closest("[data-qd]"); if (!b) return;
+  b.disabled = true;
+  try { await F.deleteDoc(F.doc(db, "na_questions/" + b.dataset.qd)); Q = Q.filter(x => x.id !== b.dataset.qd); renderQ(); toast("정리했어요"); }
+  catch (err) { toast("실패: " + (err.code || err.message)); b.disabled = false; }
+};
 
 /* ---------- CSV ---------- */
 $("#csv").onclick = () => {

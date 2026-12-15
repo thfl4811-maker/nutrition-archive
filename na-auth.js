@@ -151,7 +151,13 @@
     });
   }
   function logout() { setOk(false); return M.A.signOut(auth).then(function () { location.reload(); }); }
-  window.NA_AUTH = { login: function () { return login(); }, logout: function () { return logout(); }, get user() { return user; }, get member() { return member; }, get isAdmin() { return isAdmin; } };
+  window.NA_AUTH = { login: function () { return login(); }, logout: function () { return logout(); }, get user() { return user; }, get member() { return member; }, get isAdmin() { return isAdmin; },
+    logQ: function (q, found) {
+      if (!M || !user) return;
+      q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 100); if (q.length < 2) return;
+      var norm = q.toLowerCase().replace(/[\s?!.,~'"“”‘’()]/g, ''), F = M.F;
+      F.setDoc(F.doc(db, 'na_questions/' + hash(norm)), { q: q, n: F.increment(1), miss: F.increment(found ? 0 : 1), last: F.serverTimestamp() }, { merge: true }).catch(function () {});
+    } };
 
   function renderNav() {
     navSlot(function (b) {
