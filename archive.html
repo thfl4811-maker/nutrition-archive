@@ -55,7 +55,7 @@ details.pv>summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14
     var rows=L.map(function(x){
       var f=FO[x.h]||("https://www.google.com/s2/favicons?domain="+encodeURIComponent(x.h)+"&sz=64");
       return '<a class="sv2-row" data-g="'+E(x.g)+'" href="'+E(x.u)+'" target="_blank" rel="noopener">'+
-        '<span class="sv2-fav" data-l="'+E((x.t||"·").charAt(0))+'"><img src="'+f+'" alt="" loading="lazy"></span>'+
+        '<span class="sv2-fav" data-l="'+E((x.t||"·").charAt(0))+'"><img src="'+f+'" alt="" referrerpolicy="no-referrer"></span>'+
         '<span><span class="sv2-t">'+E(x.t)+'</span>'+(x.d?'<span class="sv2-d">'+E(x.d)+'</span>':'')+'</span>'+
         '<span class="sv2-h">'+E(x.h)+'</span><span class="sv2-a">↗</span></a>';
     }).join("");
@@ -63,7 +63,7 @@ details.pv>summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14
     w.innerHTML=ch+'<div class="sv2-list">'+rows+'</div>';
     [].slice.call(b.childNodes).forEach(function(n){if(n!==note)b.removeChild(n)});
     b.appendChild(w);
-    w.querySelectorAll(".sv2-fav img").forEach(function(im){im.addEventListener("error",function(){var p=im.parentNode;p.textContent=p.dataset.l})});
+    w.querySelectorAll(".sv2-fav img").forEach(function(im){im.addEventListener("error",function(){var p=im.parentNode;p.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c8a6a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'})});
     w.addEventListener("click",function(e){
       var c=e.target.closest(".sv2-chip");if(!c)return;
       w.querySelectorAll(".sv2-chip").forEach(function(x){x.setAttribute("aria-pressed",x===c?"true":"false")});
