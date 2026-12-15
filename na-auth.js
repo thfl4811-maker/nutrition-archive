@@ -228,6 +228,16 @@
         }, 1200);
       };
     })(),
+    getAnswers: (function () { var P = null; return function () {
+      if (P) return P; if (!M || !user) return Promise.resolve([]);
+      var F = M.F; P = F.getDocs(F.collection(db, 'na_answers')).then(function (r) { return r.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; }); }).catch(function () { P = null; return []; });
+      return P; }; })(),
+    badQ: function (q) {
+      if (!M || !user) return;
+      q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 100); if (q.length < 2) return;
+      var norm = q.toLowerCase().replace(/[\s?!.,~'"“”‘’()]/g, ''), F = M.F;
+      F.setDoc(F.doc(db, 'na_questions/' + hash(norm)), { q: q, miss: F.increment(1), last: F.serverTimestamp() }, { merge: true }).catch(function () {});
+    },
     logQ: function (q, found) {
       if (!M || !user) return;
       q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 100); if (q.length < 2) return;

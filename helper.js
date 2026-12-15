@@ -101,7 +101,7 @@
   '.nh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nh-chips button{border:1px solid #e7e0d3;background:#fffdf8;border-radius:999px;padding:6px 11px;font:600 13.5px "Noto Sans KR",sans-serif;color:#4a5568;cursor:pointer}'+
   '.nh-fs{display:flex;flex-direction:column;gap:6px;margin:6px 0}.nh-f{display:flex;align-items:center;gap:8px;border:1px solid #c9d6f5;border-radius:10px;padding:7px 10px;text-decoration:none;color:#1d232b;font-weight:700;font-size:14px;background:#fff}.nh-f:hover{border-color:#3d6fd8}.nh-k{flex:none;font-size:11.5px;background:#e8efff;color:#2f58b5;border-radius:5px;padding:1px 6px}.nh-ft{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
   '.nh-card{border-top:1px dashed #e7e0d3;margin-top:6px;padding-top:8px}.nh-card:first-child{border:0;margin:0;padding:0}.nh-ct{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nh-ct small{color:#6b7280;font-size:12.5px}.nh-cat{font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;background:#efeee8}.nh-cat.c-운영{background:#fdf0e1;color:#9a5a17}.nh-cat.c-위생{background:#e8efff;color:#2f58b5}.nh-cat.c-교육{background:#e5f4ea;color:#2c7a47}'+
-  '.nh-ans{font-size:15.5px;background:#f6f2ea;border-radius:10px;padding:9px 11px;margin:0 0 8px!important}.nh-ans b{color:#1d232b}.nh-src{font-size:12.5px;color:#8a6a3a}.nh-sup{display:block;margin-top:6px;font-size:14px;color:#4a5568}.nh-sn{font-size:14px;color:#4a5568;margin:6px 0!important}.nh-sn span{font-weight:700;color:#8a6a3a;margin-right:4px}.nh-go{display:inline-block;font-weight:700;font-size:14px;margin-top:2px}.nh-more{font-size:13.5px;color:#6b7280}'+
+  '.nh-ans{font-size:15.5px;background:#f6f2ea;border-radius:10px;padding:9px 11px;margin:0 0 8px!important}.nh-ans b{color:#1d232b}.nh-bad{margin-top:8px;font-size:12.5px;color:#8a8577}.nh-bad button{border:1px solid #E3E0D6;background:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;color:#6B6455;cursor:pointer}.nh-src{font-size:12.5px;color:#8a6a3a}.nh-sup{display:block;margin-top:6px;font-size:14px;color:#4a5568}.nh-sn{font-size:14px;color:#4a5568;margin:6px 0!important}.nh-sn span{font-weight:700;color:#8a6a3a;margin-right:4px}.nh-go{display:inline-block;font-weight:700;font-size:14px;margin-top:2px}.nh-more{font-size:13.5px;color:#6b7280}'+
   '.nh-in{display:flex;gap:8px;padding:12px;border-top:1px solid #efe9dd;background:#fff}.nh-in input{flex:1;min-width:0;border:1.5px solid #1d232b;border-radius:12px;padding:10px 12px;font:inherit;font-size:15.5px;outline:0}.nh-in button{border:0;background:#2f58b5;color:#fff;border-radius:12px;padding:0 16px;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}'+
   '@media(max-width:640px){.nh-fab{right:14px;bottom:14px;padding:12px 15px}.nh-panel{right:8px;left:8px;width:auto;bottom:76px;height:calc(100vh - 150px)}}';
   var st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
@@ -117,11 +117,22 @@
   function add(cls, html){ var d=document.createElement("div"); d.className="nh-m "+cls; d.innerHTML=html; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; save(); return d }
   var EX=["검수서 양식","급식소위원회 몇 번 해야 해?","식중독 대책반 기안문","보건증 유효기간","CCP 기록지","학부모 모니터링 가정통신문","온도계 검교정"];
   function hello(){ add("nh-bot",'<p>안녕하세요! 아카이브에 있는 근거·절차·서식 안에서 답을 찾아 드려요.</p><p>업무 이름이나 궁금한 내용을 물어보세요.</p><div class="nh-chips">'+EX.map(function(e){return '<button type="button">'+esc(e)+'</button>'}).join("")+'</div>') }
-  function ask(q){ q=(q||"").trim(); if(!q) return; add("nh-me",esc(q)); inp.value=""; var b=add("nh-bot","<p>찾고 있어요…</p>"); load().then(function(){ var ah=answer(q); b.innerHTML=ah; msgs.scrollTop=msgs.scrollHeight; save(); try{ window.NA_AUTH&&NA_AUTH.logQ&&NA_AUTH.logQ(q, !/에 대한 내용을 찾지 못했어요/.test(ah)) }catch(e){} }).catch(function(){ b.innerHTML="<p>자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>" }) }
+  function nrm(x){ return String(x||"").toLowerCase().replace(/[\s?!.,~'"“”‘’()·]/g,"") }
+  function custom(q, A){ var nq=nrm(q), best=null, bl=0;
+    (A||[]).forEach(function(a){ (a.keys||[]).concat(a.q?[a.q]:[]).forEach(function(k){ var nk=nrm(k); if(nk.length>=2&&nq.indexOf(nk)>=0&&nk.length>bl){ best=a; bl=nk.length } }) });
+    if(!best) return null;
+    var h='<p class="nh-ans">'+esc(best.a||"").replace(/\n/g,"<br>")+'</p>';
+    if(best.links&&best.links.length){ h+='<div class="nh-fs">'+best.links.map(function(l){ var dl=/drive\.usercontent|export=download|assets\/docs\//.test(l.u); return '<a class="nh-f" href="'+esc(l.u)+'"'+(dl?' download':' target="_blank" rel="noopener"')+'><span class="nh-k">'+esc(l.k||(dl?"파일":"바로가기"))+'</span><span class="nh-ft">'+esc(l.t)+'</span><span aria-hidden="true">'+(dl?"⬇":"↗")+'</span></a>' }).join("")+'</div>' }
+    return h+'<p class="nh-src">선생님들이 정리한 답이에요.</p>' }
+  function ask(q){ q=(q||"").trim(); if(!q) return; add("nh-me",esc(q)); inp.value=""; var b=add("nh-bot","<p>찾고 있어요…</p>");
+    var AP=(window.NA_AUTH&&NA_AUTH.getAnswers)?NA_AUTH.getAnswers():Promise.resolve([]);
+    Promise.all([load(),AP.catch(function(){return []})]).then(function(r){ var ch=custom(q,r[1]), ah=ch||answer(q), miss=!ch&&/에 대한 내용을 찾지 못했어요/.test(ah);
+      b.innerHTML=ah+(miss?"":'<div class="nh-bad"><button type="button" data-bq="'+esc(q)+'">원하는 답이 아니에요</button></div>'); msgs.scrollTop=msgs.scrollHeight; save();
+      try{ window.NA_AUTH&&NA_AUTH.logQ&&NA_AUTH.logQ(q, !miss) }catch(e){} }).catch(function(){ b.innerHTML="<p>자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>" }) }
   fab.onclick=function(){ pn.hidden=!pn.hidden; if(!pn.hidden){ if(!msgs.children.length) hello(); inp.focus(); load() } save() };
   pn.querySelector(".nh-x").onclick=function(){ pn.hidden=true; save() };
   inp.addEventListener("input",save);
   pn.querySelector("form").onsubmit=function(e){ e.preventDefault(); ask(inp.value) };
-  msgs.addEventListener("click",function(e){ var b=e.target.closest(".nh-chips button"); if(b) ask(b.textContent) });
+  msgs.addEventListener("click",function(e){ var bq=e.target.closest("[data-bq]"); if(bq){ try{ window.NA_AUTH&&NA_AUTH.badQ&&NA_AUTH.badQ(bq.dataset.bq) }catch(x){} bq.parentNode.innerHTML="알려 주셔서 고마워요. 관리자 선생님들이 답을 보완할게요."; save(); return } var b=e.target.closest(".nh-chips button"); if(b) ask(b.textContent) });
   window.NAHelper={open:function(q){ pn.hidden=false; if(!msgs.children.length) hello(); if(q) ask(q) }};
 }();
