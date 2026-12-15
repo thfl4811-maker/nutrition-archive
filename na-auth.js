@@ -150,13 +150,33 @@
       throw e;
     });
   }
-  function logout() { setOk(false); return M.A.signOut(auth).then(function () { location.reload(); }); }
+  function logout() { setOk(false); try { Object.keys(localStorage).filter(function (k) { return k.indexOf('insp2026:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} return M.A.signOut(auth).then(function () { location.reload(); }); }
   window.NA_AUTH = { login: function () { return login(); }, logout: function () { return logout(); }, get user() { return user; }, get member() { return member; }, get isAdmin() { return isAdmin; },
     saveNeis: function (v) {
       if (!M || !user || !member || member.frame) return;
       var F = M.F; member.neis = v || null;
       F.updateDoc(F.doc(db, 'na_members/' + user.uid), { neis: v || null }).catch(function () {});
     },
+    inspLoad: function () {
+      if (!M || !user) return Promise.resolve(null);
+      return M.F.getDoc(M.F.doc(db, 'na_insp/' + user.uid)).then(function (s) { return s.exists() ? s.data() : null; }).catch(function () { return null; });
+    },
+    inspSave: (function () {
+      var q = {}, tm = null;
+      return function (k, v) {
+        if (!M || !user) return;
+        q[k] = v; clearTimeout(tm);
+        tm = setTimeout(function () {
+          var F = M.F, upd = { updatedAt: Date.now() };
+          Object.keys(q).forEach(function (kk) { upd['data.' + kk] = q[kk]; }); q = {};
+          F.updateDoc(F.doc(db, 'na_insp/' + user.uid), upd).catch(function () {
+            var d = { updatedAt: upd.updatedAt, data: {} };
+            Object.keys(upd).forEach(function (kk) { if (kk.indexOf('data.') === 0) d.data[kk.slice(5)] = upd[kk]; });
+            return F.setDoc(F.doc(db, 'na_insp/' + user.uid), d, { merge: true });
+          }).catch(function () {});
+        }, 1200);
+      };
+    })(),
     logQ: function (q, found) {
       if (!M || !user) return;
       q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 100); if (q.length < 2) return;
@@ -200,7 +220,7 @@
       bindLoginBtn();
       return;
     }
-    if (IN_FRAME) { member = { frame: true }; return; }
+    if (IN_FRAME) { member = { frame: true }; try { document.dispatchEvent(new CustomEvent('na-ready', { detail: { frame: true } })); } catch (e) {} return; }
     getDocData('na_members/' + u.uid, true).then(function (m) {
       if (m && m.blocked) {
         renderNav();
