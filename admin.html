@@ -139,6 +139,7 @@ const DAY = 864e5;
 const toMs = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : (typeof t === "string" ? Date.parse(t) : 0));
 const ago = ms => { if (!ms) return "-"; const d = Date.now() - ms, m = Math.floor(d / 6e4); if (m < 1) return "방금"; if (m < 60) return m + "분 전"; const h = Math.floor(m / 60); if (h < 24) return h + "시간 전"; const dd = Math.floor(h / 24); return dd < 30 ? dd + "일 전" : new Date(ms).toLocaleDateString("ko-KR"); };
 const kday = (ms) => new Date(ms + 9 * 36e5).toISOString().slice(0, 10);
+const jd = c => { const m = String(c || "").match(/-(\d{2})(\d{2})(\d{2})$/); return m ? `20${m[1]}.${+m[2]}.${+m[3]}` : ""; };
 const catOf = c => ["운영", "위생", "교육"].includes(c) ? c : "기타";
 
 async function load() {
@@ -245,9 +246,10 @@ function renderUsers() {
   $("#uCnt").textContent = arr.length + "명";
   $("#users").innerHTML = `<tr><th>선생님</th><th>교육지원청</th><th>들어온 길</th><th>방문</th><th>내려받기</th><th>마지막 접속</th><th></th></tr>` +
     (arr.slice(0, 600).map(u => {
-      const via = u.blocked ? '<span class="pill blk">차단</span>' : u.via === "join" ? '<span class="pill join">연수 링크</span>' : '<span class="pill appr">개별 승인</span>';
+      const via = u.blocked ? '<span class="pill blk">차단</span>' : u.via === "join" ? `<span class="pill join">연수 링크${jd(u.joinCode) ? " · " + jd(u.joinCode) : ""}</span>` : '<span class="pill appr">개별 승인</span>';
+      const jdt = u.joinedAt ? `<br><small class="note">가입 ${new Date(toMs(u.joinedAt)).toLocaleDateString("ko-KR")}</small>` : "";
       const det = open[u.uid] ? `<tr class="det"><td colspan="7">${detail(u)}</td></tr>` : "";
-      return `<tr class="u" data-u="${u.uid}"><td class="who"><b>${esc(u.name)}</b><small>${esc(u.school)} · ${esc(u.email)}</small></td><td>${esc(u.office)}</td><td>${via}</td><td>${u.visits || 0}</td><td><b>${u.downloads || 0}</b></td><td>${ago(toMs(u.lastAt))}</td><td>${u.blocked ? `<button class="btn s" data-ub="${u.uid}">차단 해제</button>` : `<button class="btn r s" data-b="${u.uid}">차단</button>`}</td></tr>` + det;
+      return `<tr class="u" data-u="${u.uid}"><td class="who"><b>${esc(u.name)}</b><small>${esc(u.school)} · ${esc(u.email)}</small></td><td>${esc(u.office)}</td><td>${via}${jdt}</td><td>${u.visits || 0}</td><td><b>${u.downloads || 0}</b></td><td>${ago(toMs(u.lastAt))}</td><td>${u.blocked ? `<button class="btn s" data-ub="${u.uid}">차단 해제</button>` : `<button class="btn r s" data-b="${u.uid}">차단</button>`}</td></tr>` + det;
     }).join("") || `<tr><td colspan="7" class="empty">해당하는 선생님이 없어요.</td></tr>`) +
     (arr.length > 600 ? `<tr><td colspan="7" class="note">검색으로 범위를 좁히면 나머지 ${arr.length - 600}명도 보여요.</td></tr>` : "");
 }
@@ -307,7 +309,7 @@ function renderOffices() {
 $("#csv").onclick = () => {
   const f = ms => ms ? new Date(ms).toLocaleString("ko-KR", { hour12: false }) : "";
   const rows = [["이름", "학교", "교육지원청", "이메일", "들어온 길", "가입일", "마지막 접속", "방문", "내려받기", "상태", "받은 자료"]].concat(
-    U.map(u => [u.name, u.school, u.office, u.email, u.via === "join" ? "연수 링크" : "개별 승인", f(toMs(u.joinedAt)), f(toMs(u.lastAt)), u.visits || 0, u.downloads || 0, u.blocked ? "차단" : "이용", dlList(u).map(x => x.name + "(" + (x.n || 1) + ")").join(" / ")]));
+    U.map(u => [u.name, u.school, u.office, u.email, u.via === "join" ? "연수 링크" + (jd(u.joinCode) ? "(" + jd(u.joinCode) + ")" : "") : "개별 승인", f(toMs(u.joinedAt)), f(toMs(u.lastAt)), u.visits || 0, u.downloads || 0, u.blocked ? "차단" : "이용", dlList(u).map(x => x.name + "(" + (x.n || 1) + ")").join(" / ")]));
   const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
