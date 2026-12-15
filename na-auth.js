@@ -24,7 +24,7 @@
     messagingSenderId: '829702954282',
     appId: '1:829702954282:web:7f38d1ca0e591d238d9253'
   };
-  var ADMINS = ['thfl4811@gmail.com'];
+  var ADMINS = ['thfl4811@gmail.com','isy0407@goedu.kr','yst2345@yesol.es.kr','jihyunyang2836@gmail.com'];
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var BASE = location.pathname.replace(/[^/]*$/, '');
 
