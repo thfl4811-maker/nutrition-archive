@@ -417,13 +417,28 @@
   function isDownload(a, href) {
     return a.hasAttribute('download') || /drive\.usercontent\.google\.com|drive\.google\.com\/(file|uc)|\.(hwpx?|pdf|docx?|xlsx?|pptx?|zip)(\?|$)/i.test(href);
   }
+  /* ---------- 연수 기간: 서식을 사이트 복사본에서 받기 ----------
+     LOCAL_FORMS: { 드라이브파일ID: ['assets/forms/파일', '원래 파일이름'] }
+     LOCAL_UNTIL 이 지나면 자동으로 구글 드라이브 원본에서 받는다 (화면에는 차이 없음) */
+  var LOCAL_UNTIL = Date.parse('2026-12-18T00:00:00+09:00');
+  var LOCAL_FORMS = {};
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest && ev.target.closest('a[href]');
+    if (!a || Date.now() >= LOCAL_UNTIL) return;
+    var m = (a.getAttribute('href') || '').match(/drive\.usercontent\.google\.com\/download\?id=([\w-]+)/);
+    var lf = m && LOCAL_FORMS[m[1]];
+    if (!lf) return;
+    a.dataset.did = m[1];
+    a.setAttribute('href', BASE + lf[0]);
+    a.setAttribute('download', lf[1]);
+  }, true);
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest && ev.target.closest('a[href]');
     if (!a || !user || !M) return;
     var href = a.href || '';
     if (!isDownload(a, href)) return;
     if (!(member || isAdmin)) return;
-    var id = (href.match(/[?&]id=([\w-]+)/) || href.match(/\/d\/([\w-]+)/) || [])[1] || '';
+    var id = a.dataset.did || (href.match(/[?&]id=([\w-]+)/) || href.match(/\/d\/([\w-]+)/) || [])[1] || '';
     var ctx = {};
     try { if (typeof window.NA_CTX === 'function') ctx = window.NA_CTX(a) || {}; } catch (e) {}
     var text = '';
