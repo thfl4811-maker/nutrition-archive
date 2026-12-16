@@ -88,7 +88,7 @@ function render(){
 function chips(){const cats=["전체","운영","위생","교육"];document.getElementById("chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}${c==="전체"?"":" "+DATA.filter(i=>i.c===c).reduce((a,i)=>a+i.f.length,0)}</button>`).join("")}
 document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;chips();render()});
 document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim();render()});
-fetch("data/forms.json?v=20261213b").then(r=>r.json()).then(d=>{const o={"운영":0,"위생":1,"교육":2};DATA=d.sort((a,b)=>o[a.c]-o[b.c]);const p=new URLSearchParams(location.search);if(p.get("q")){q=p.get("q");document.getElementById("q").value=q}chips();render()});
+fetch("data/forms.json?v=20261216a").then(r=>r.json()).then(d=>{const o={"운영":0,"위생":1,"교육":2};DATA=d.sort((a,b)=>o[a.c]-o[b.c]);const p=new URLSearchParams(location.search);if(p.get("q")){q=p.get("q");document.getElementById("q").value=q}chips();render()});
 </script>
 <script src="helper.js?v=20261215c"></script>
 </body>
