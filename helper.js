@@ -7,7 +7,7 @@
   var FORMQ = /(서식|양식|기록지|기안문|가정통신문|안내장|계획서|파일|한글|다운|내려받)/;
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function load(){ if (DATA) return Promise.resolve(DATA); if (loading) return loading;
-    loading = fetch("data/search.json?v=20261211e").then(function(r){return r.json()}).then(function(d){DATA=d;return d}); return loading }
+    loading = fetch("data/search.json?v=20261216c").then(function(r){return r.json()}).then(function(d){DATA=d;return d}); return loading }
   function toks(q){
     var out=[]; q.replace(/[?!.,~'"“”‘’()]/g," ").split(/\s+/).forEach(function(w){
       w=w.trim(); if(!w) return; var x=w, g=0; while(STOP.test(x)&&g++<3){x=x.replace(STOP,"")} if(x.length<2&&!/[a-z0-9]/i.test(x)) return;
