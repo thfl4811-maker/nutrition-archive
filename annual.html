@@ -123,5 +123,22 @@ document.getElementById("reset").onclick=()=>{if(confirm("체크 표시를 모�
 Promise.all([fetch("data/annual.json?v=20261211e").then(r=>r.json()),fetch("data/forms.json?v=20261216a").then(r=>r.json()),fetch("data/search.json?v=20261211e").then(r=>r.json())]).then(([a,f,s])=>{A=a;f.forEach(it=>FORMS[it.id]=it.f);s.forEach(it=>NAMES[it.id]=it.n);const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h;render()});
 </script>
 <script src="helper.js?v=20261215c"></script>
+<style>
+#sp{position:fixed;inset:0;z-index:900;display:none}#sp.on{display:block}
+#sp .dim{position:absolute;inset:0;background:rgba(30,24,16,.28)}
+#sp .pn{position:absolute;top:0;right:0;bottom:0;width:min(50vw,900px);min-width:420px;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.18);display:flex;flex-direction:column;animation:spin .22s ease-out}
+@keyframes spin{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+#sp .hd{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #eee3d3;background:#fbf7f0}
+#sp .hd b{flex:1;font-size:15px;color:#4a3a28;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sp .hd a,#sp .hd button{font-family:inherit;font-weight:700;font-size:13.5px;line-height:1.2;border:1px solid #e5d6bf;background:#fff;color:#7a5a30;border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none}
+#sp iframe{flex:1;border:0;width:100%}
+@media(max-width:760px){#sp .pn{width:100%;min-width:0}}
+</style>
+<div id="sp" aria-hidden="true"><div class="dim"></div><div class="pn" role="dialog" aria-label="업무 미리 보기"><div class="hd"><b id="spT"></b><a id="spN" target="_blank" rel="noopener">새 창으로 ↗</a><button id="spX" type="button">닫기 ✕</button></div><iframe id="spF" title="업무 보기"></iframe></div></div>
+<script>(function(){var sp=document.getElementById("sp"),F=document.getElementById("spF");
+function close(){sp.classList.remove("on");sp.setAttribute("aria-hidden","true");F.src="about:blank";document.body.style.overflow=""}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="archive-preview.html"]');if(!a||a.hasAttribute("download")||e.ctrlKey||e.metaKey||e.shiftKey)return;if(a.closest("#sp"))return;e.preventDefault();var h=a.getAttribute("href");
+document.getElementById("spT").textContent=a.textContent.replace(/\s*↗\s*$/,"");document.getElementById("spN").href=h;var m=h.match(/[?&]item=([^&]+)/);F.src=m?"archive.html?embed=full&id="+m[1]:h;sp.classList.add("on");sp.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"},true);
+sp.querySelector(".dim").onclick=close;window.addEventListener("message",function(e){if(e.source===F.contentWindow&&e.data&&e.data.na==="back")close()});document.getElementById("spX").onclick=close;document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sp.classList.contains("on"))close()})})();</script>
 </body>
 </html>
