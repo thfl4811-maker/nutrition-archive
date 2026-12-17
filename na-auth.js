@@ -130,8 +130,9 @@
   function card(inner) {
     return '<div class="ng-card"><div class="ng-brand">' + LOGO + '<div><b>NUTRITION ARCHIVE</b><small>영양아카이브</small></div></div>' + inner + '</div>';
   }
+  var HOMEGATE = false; // 공개 첫 화면에서도 로그인 뒤 정보 입력·승인 대기 창은 띄운다
   function showGate(html) {
-    if (!GATE) return;
+    if (!GATE && !HOMEGATE) return;
     if (html.indexOf('확인하고 있어요') < 0 && html.indexOf('접속이 몰리고') < 0 && html.indexOf('불러오지 못했어요') < 0) setOk(false);
     gateOpen = true;
     document.documentElement.classList.add('na-locked');
@@ -329,7 +330,8 @@
 
   /* ---------- 처음 정보 입력 + 동의 ---------- */
   function showForm(prev) {
-    if (!GATE) return;
+    if (!GATE && IN_FRAME) return;
+    HOMEGATE = true;
     var code = joinCode();
     var p = prev || {};
     var opts = OFFICES.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('');
