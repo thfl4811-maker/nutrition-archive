@@ -525,8 +525,10 @@
     } else if (wantForm) {
       h += '<p>이 업무에는 아직 올려 둔 서식 파일이 없어요. 자료실의 참고자료를 확인해 보세요.</p>';
     }
-    if (/레시피|레서피|조리법/.test(q) && !fileHits) {
-      h += '<p class="nh-lim">개별 메뉴(예: 잡채·꽃빵) 레시피는 아카이브에 없어요. 위 자료의 <b>레시피북 PDF·표준레시피</b>에서 학교 실정에 맞게 활용해 주세요.</p>';
+    if (/레시피|레서피|조리법/.test(q)) {
+      var qTok = ts.filter(function (t) { return t.length >= 2 && !/^(레시피|레서피|조리법|표준레시피|학교급식레시피)$/.test(t) });
+      var dishHit = files.some(function (x) { return x.hit > 0 && qTok.some(function (t) { return nrm(x.f.t).indexOf(t) >= 0 }) });
+      if (!dishHit) h += '<p class="nh-lim">개별 메뉴(예: 잡채·꽃빵) 레시피는 아카이브에 없어요. 위 자료의 <b>레시피북 PDF·표준레시피</b>에서 학교 실정에 맞게 활용해 주세요.</p>';
     }
     var siteHits = [], seenS = {};
     [top].concat(R.items.slice(1, 3).map(function (x) { return x.it })).forEach(function (it) {
