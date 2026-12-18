@@ -237,7 +237,7 @@ async function load() {
     Q = qs.docs.map(d => ({ id: d.id, ...d.data() }));
     AN = as.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => !a.ov);
     U = us.docs.map(d => ({ uid: d.id, ...d.data() }));
-    R = rs.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => toMs(a.at) - toMs(b.at));
+    R = rs.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => (toMs(b.at) || 0) - (toMs(a.at) || 0)); // 최신 신청이 위로, 시각 없는 건 맨 아래
     JOIN = js.exists() ? js.data() : null;
     render();
     $("#upd").textContent = "마지막 업데이트 " + new Date().toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
