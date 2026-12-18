@@ -84,10 +84,17 @@
       if (seen[d] || /naver\.com|youtube\.com|google\.com/.test(d)) { seen[d] = 1; return d; }
       seen[d] = 1;
       var before = all.slice(Math.max(0, off - 42), off).replace(/\s+$/, "");
-      var m = before.match(/[가-힣A-Za-z0-9·()“”‘’\-\s]{2,42}$/);
-      var n = m ? m[0].replace(/\s+/g, " ").trim() : d;
-      if (n.length > 26) n = n.slice(-26).replace(/^[^가-힣A-Za-z]+/, "");
-      if (!/[가-힣A-Za-z]/.test(n)) n = d;
+      var nam = before;
+      var BW = /(?:자료|정보|안내|제공|예측|사이트|기관|시스템|서비스|확인|교육|자료실|정책|보도|지표|통계|화면|콘텐츠|목록)/g;
+      var bw, cut = -1;
+      while ((bw = BW.exec(nam))) {
+        var rest = nam.slice(bw.index + bw[0].length).replace(/\s+/g, " ").trim();
+        if (rest.length >= 3 && rest.length <= 22) { cut = bw.index + bw[0].length; break; }
+      }
+      if (cut > 0) nam = nam.slice(cut);
+      nam = nam.replace(/\s+/g, " ").trim();
+      if (nam.length > 22) nam = nam.slice(-22).replace(/^[^가-힣A-Za-z]+/, "");
+      var n = (/[가-힣A-Za-z]/.test(nam) ? nam : d);
       out.push({ n: n, d: d, u: "https://" + d });
       return d;
     });
@@ -440,7 +447,8 @@
     var KF = null; KFAQ.forEach(function (x) { if (!KF && x.re.test(q) && (intent ? x[intent.k] : x.any)) KF = x });
     if (KF && !intent) intent = INTENTS.filter(function (x) { return x.k === KF.any })[0];
 
-    var best = R.items[0], ok = best && best.r.s >= 9 && best.r.cov >= 0.34;
+    var best = R.items[0];
+    var ok = !!(best && best.r.cov >= 0.3 && (best.r.s >= 9 || (best.r.cov >= 0.5 && best.r.s >= 4)));
     var annBest = R.ann[0], gyBest = R.gy[0];
     var h = "", annShown = false;
 
