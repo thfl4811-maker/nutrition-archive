@@ -235,22 +235,37 @@
     busy = true;
     try {
       if (tp.length) {
-        var tmap = {};
-        tp.forEach(function (p) { tmap[p[0]] = p[1]; });
+        var tmap = {}, pairs = [];
+        tp.forEach(function (p) { tmap[p[0]] = p[1]; pairs.push(p); });
+        pairs.sort(function (a, b) { return b[0].length - a[0].length; });
+        var fix = function (t) {
+          if (!t) return t;
+          var k = t.trim();
+          if (k && tmap[k]) return t.replace(k, tmap[k]);
+          if (t.length > 400) return t;
+          for (var j = 0; j < pairs.length; j++) {
+            var o = pairs[j][0];
+            if (o.length >= 6 && t.indexOf(o) >= 0) t = t.split(o).join(pairs[j][1]);
+          }
+          return t;
+        };
         var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
         var nodes = [], n;
         while ((n = walk.nextNode())) nodes.push(n);
         for (var i = 0; i < nodes.length; i++) {
           var node = nodes[i], p2 = node.parentNode;
           if (!p2 || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT)$/.test(p2.nodeName)) continue;
-          var t = node.nodeValue || '', k = t.trim();
-          if (k && tmap[k]) node.nodeValue = t.replace(k, tmap[k]);
+          var t = node.nodeValue || '';
+          if (!t.trim()) continue;
+          var nv = fix(t);
+          if (nv !== t) node.nodeValue = nv;
         }
         var attrs = ['title', 'aria-label', 'alt', 'placeholder'];
         Array.prototype.forEach.call(document.querySelectorAll('[title],[aria-label],[alt],[placeholder]'), function (el) {
           attrs.forEach(function (a) {
             var v = el.getAttribute(a); if (!v) return;
-            if (tmap[v]) el.setAttribute(a, tmap[v]);
+            var nv = fix(v);
+            if (nv !== v) el.setAttribute(a, nv);
           });
         });
       }
