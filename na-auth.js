@@ -105,7 +105,7 @@
     '#na-gate .ng-btn:hover{background:#f7f4ee}#na-gate .ng-btn.pri{background:#1d232b;border-color:#1d232b;color:#fff}#na-gate .ng-btn:disabled{opacity:.55;cursor:wait}' +
     '#na-gate .ng-link{display:block;text-align:center;margin-top:14px;color:#5b6470;font-size:14px;text-decoration:underline;cursor:pointer;background:none;border:0;width:100%;font-family:inherit}' +
     '#na-gate label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}' +
-    '#na-gate input[type=text]{width:100%;box-sizing:border-box;border:1px solid #d9d2c3;border-radius:11px;padding:11px 12px;font:15px inherit;background:#fff;color:#1d232b}' +
+    '#na-gate input[type=text],#na-gate select{width:100%;box-sizing:border-box;border:1px solid #d9d2c3;border-radius:11px;padding:11px 12px;font:15px inherit;background:#fff;color:#1d232b}' +
     '#na-gate .ng-consent{margin-top:16px;border:1px solid #e7e0d3;border-radius:12px;background:#faf7f0;padding:12px 14px;font-size:13.5px;line-height:1.6;color:#3d444f}' +
     '#na-gate .ng-consent b{display:block;margin-bottom:4px;color:#1d232b}#na-gate .ng-consent ul{margin:4px 0 8px;padding-left:18px}' +
     '#na-gate .ng-agree{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-weight:700;font-size:14.5px;cursor:pointer}#na-gate .ng-agree input{margin-top:4px;width:18px;height:18px}' +
@@ -364,7 +364,7 @@
       '<form id="ng-form" autocomplete="on">' +
       '<label for="ng-name">이름</label><input type="text" id="ng-name" name="uname" maxlength="20" value="' + esc(p.name || (user.displayName || '')) + '" required>' +
       '<label for="ng-school">학교(기관)명</label><input type="text" id="ng-school" name="school" maxlength="40" placeholder="예: 동탄중앙고등학교" value="' + esc(p.school || '') + '" required>' +
-      '<label for="ng-office">소속 교육지원청</label><input type="text" id="ng-office" name="office" list="ng-offices" maxlength="30" placeholder="목록에서 고르거나 직접 적어 주세요" value="' + esc(p.office || '') + '" required><datalist id="ng-offices">' + opts + '</datalist>' +
+      '<label for="ng-office">소속 교육지원청</label><select id="ng-office" name="office" required><option value="">교육지원청을 골라 주세요</option>' + OFFICES.map(function (o) { return '<option' + (o === (p.office || '') ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' +
       '<div class="ng-consent"><b>개인정보 수집·이용 동의</b>' +
       '<ul><li>수집 항목: 이름, 학교(기관)명, 소속 교육지원청, 구글 계정 이메일, 자료 이용 기록(내려받은 자료와 일시)</li>' +
       '<li>이용 목적: 영양아카이브 이용자 확인, 이용 승인 관리, 자료 이용 현황 파악</li>' +
