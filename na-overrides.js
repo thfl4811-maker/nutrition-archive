@@ -27,6 +27,12 @@
   var CK = 'na_ov_v1', TTL = 10 * 60 * 1000;
 
   function empty() { return { forms: null, search: null, annual: null }; }
+  function isEmpty(d) {
+    if (!d) return true;
+    var n = 0;
+    ['forms', 'search', 'annual'].forEach(function (k) { if (d[k] && d[k].items) n += Object.keys(d[k].items).length; });
+    return n === 0;
+  }
   var S = empty();
   var loadedP = null;
 
@@ -35,7 +41,8 @@
     try {
       var raw = sessionStorage.getItem(CK); if (!raw) return null;
       var o = JSON.parse(raw);
-      if (!o || !o.at || Date.now() - o.at > TTL || !o.d) return null;
+      if (!o || !o.at || !o.d) return null;
+      if (Date.now() - o.at > (isEmpty(o.d) ? 60000 : TTL)) return null;
       return o.d;
     } catch (e) { return null; }
   }
@@ -276,8 +283,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { watch(); });
     else watch();
     load().then(function (s) {
-      var any = (s.forms && Object.keys(s.forms.items).length) || (s.search && Object.keys(s.search.items).length) || (s.annual && Object.keys(s.annual.items).length);
-      if (!any) return;
+      if (isEmpty(s)) return;
       patch();
       setTimeout(patch, 800);
       setTimeout(patch, 2500);
