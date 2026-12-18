@@ -522,7 +522,7 @@ async function loadStatic() {
       fetch("data/search.json").then(r => r.json()).catch(() => []),
       fetch("data/forms.json").then(r => r.json()).catch(() => []),
       fetch("data/annual.json").then(r => r.json()).catch(() => ({})),
-      fetch("data/calendar-edu.json").then(r => r.json()).catch(() => [])
+      fetch("data/calendar-edu.json?v=20261219b").then(r => r.json()).catch(() => [])
     ]);
     SRC = s || []; FRM = f || []; OVA = a || {}; CALD = c || [];
     await loadOv(); renderOv();

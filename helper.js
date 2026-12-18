@@ -64,7 +64,7 @@
       fetch("data/search.json?v=20261218i").then(function (r) { return r.json() }).catch(function () { return [] }),
       fetch("data/forms.json?v=20261218h").then(function (r) { return r.json() }).catch(function () { return [] }),
       fetch("data/annual.json?v=20261218h").then(function (r) { return r.json() }).catch(function () { return {} }),
-      fetch("data/calendar-edu.json?v=20261218i").then(function (r) { return r.json() }).catch(function () { return [] }),
+      fetch("data/calendar-edu.json?v=20261219b").then(function (r) { return r.json() }).catch(function () { return [] }),
       fetch("data/items.json?v=20261218i").then(function (r) { return r.json() }).catch(function () { return [] }),
       OV
     ]).then(function (r) {
