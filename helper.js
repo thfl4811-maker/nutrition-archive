@@ -500,7 +500,7 @@
     else if (intent && intent.k === "freq" && bs && /\d\s*(회|번)|매일|매주|매월|매년/.test(bs.t)) { direct = mark(cut(bs.t), ts) + '<br><span class="nh-sup">근거: ' + esc(bs.src || (bs.h || "").replace(/^\S+\s/, "")) + (top.cy ? ' · 아카이브 정리 주기: ' + esc(top.cy) : '') + '</span>'; bs = null }
     else if (intent && intent.k === "freq" && top.cy) { direct = /\d\s*회|매일|매주|매월|매년/.test(cyMain) ? '<b>' + esc(josa(name, "은", "는")) + ' ' + esc(cyMain) + '</b> 해야 해요.' + (cyNote ? ' (' + esc(cyNote) + ')' : '') + '<br><span class="nh-sup">근거: 아카이브 업무 정리(주기)</span>' : esc(name) + ' 주기 → <b>' + esc(top.cy) + '</b>'; if (bs && !/\d\s*(회|번)|매일|매월|매주/.test(bs.t)) bs = null }
     else if (intent && intent.k === "period" && top.cy) { direct = esc(name) + ' 주기 → <b>' + esc(top.cy) + '</b>' }
-    else if (intent && intent.k === "when" && top.cy && /월|학기|초|시기/.test(top.cy)) { direct = esc(name) + ' 시기 → <b>' + esc(cyNote || cyMain) + '</b>'; if (bs && !/\d+\s*월|학기|이전|까지/.test(bs.t)) bs = null }
+    else if (intent && intent.k === "when" && top.cy && /월|학기|초|시기/.test(top.cy)) { var cyShow = (cyNote && /월|학기|초|중|말|분기|상반기|하반기|이후|이전|까지|때/.test(cyNote)) ? cyNote : (top.cy || cyMain); direct = esc(name) + ' 시기 → <b>' + esc(cyShow) + '</b>'; if (bs && !/\d+\s*월|학기|이전|까지/.test(bs.t)) bs = null }
     if (bs) direct += (direct ? '<br><span class="nh-sup">' : '') + mark(cut(bs.t), ts) + ' <span class="nh-src">(' + esc(bs.src ? bs.src : (bs.h || "").replace(/^\S+\s/, "")) + ')</span>' + (direct ? '</span>' : '');
     if (direct) h += '<p class="nh-ans">' + direct + '</p>';
     else if (!wantForm) h += '<p class="nh-ans"><b>' + esc(top.n) + '</b> 자료에 관련 내용이 있어요. 아래 위치에서 바로 열어 보세요.</p>';
