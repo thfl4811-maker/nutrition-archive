@@ -81,7 +81,9 @@
   function parseSites(text) {
     var out = [], seen = {};
     String(text || "").replace(DOMRE, function (d, off, all) {
-      if (seen[d] || /naver\.com|youtube\.com|google\.com/.test(d)) { seen[d] = 1; return d; }
+      if (seen[d] || /naver\.com|youtube\.com|google\.com|gstatic\.com/.test(d)) { seen[d] = 1; return d; }
+      var pre = all.slice(Math.max(0, off - 8), off);
+      if (/[:\/]/.test(pre)) return d;   /* 본문 속 바로가기 주소는 목록으로 만들지 않아요 */
       seen[d] = 1;
       var before = all.slice(Math.max(0, off - 42), off).replace(/\s+$/, "");
       var nam = before;
@@ -144,7 +146,8 @@
       o.headC = nrm(o.s.map(function (x) { return x.h || ""; }).join(" "));
       o.secC = nrm(o.s.map(function (x) { return x.x || ""; }).join(" "));
       o.relC = nrm(o.r.map(function (x) { return x.t || ""; }).join(" "));
-      o.sites = parseSites(o.s.map(function (x) { return x.x || ""; }).join(" \n "));
+      var siteSecs = o.s.filter(function (x) { return /사이트|참고|링크|바로가기/.test(x.h || "") });
+      o.sites = parseSites((siteSecs.length ? siteSecs : o.s).map(function (x) { return x.x || ""; }).join(" \n "));
       o.siteC = nrm(o.sites.map(function (x) { return x.n + " " + x.d; }).join(" "));
     });
     var annual = [];
@@ -519,11 +522,15 @@
     } else if (wantForm) {
       h += '<p>이 업무에는 아직 올려 둔 서식 파일이 없어요. 자료실의 참고자료를 확인해 보세요.</p>';
     }
-    var siteHits = (top.sites || []).filter(function (x) {
-      var c = nrm(x.n + " " + x.d);
-      return ts.some(function (t) { return t.length >= 2 && c.indexOf(t) >= 0 });
-    }).slice(0, 4);
-    if (siteHits.length) h += siteBtns(siteHits);
+    var siteHits = [], seenS = {};
+    [top].concat(R.items.slice(1, 3).map(function (x) { return x.it })).forEach(function (it) {
+      (it.sites || []).forEach(function (x) {
+        if (seenS[x.d]) return;
+        var c = nrm(x.n + " " + x.d);
+        if (ts.some(function (t) { return t.length >= 2 && c.indexOf(t) >= 0 })) { seenS[x.d] = 1; siteHits.push(x); }
+      });
+    });
+    if (siteHits.length) h += siteBtns(siteHits.slice(0, 4));
 
     // 5) 본문 발췌(질문에 걸린 부분)
     var sn = snippet(top, ts);
