@@ -1,0 +1,338 @@
+[
+{
+"id": "school-committee-review",
+"n": "학교운영위원회 심의자료",
+"c": "운영",
+"sub": "연간계획서",
+"p": "archive-preview"
+},
+{
+"id": "nutrition-education-plan",
+"n": "영양 식생활 교육 계획서",
+"c": "운영",
+"sub": "연간계획서",
+"p": "archive-preview"
+},
+{
+"id": "operation-plan",
+"n": "학교급식 운영계획서",
+"c": "운영",
+"sub": "연간계획서",
+"p": "archive-preview"
+},
+{
+"id": "lunch-subcommittee",
+"n": "급식소위원회",
+"c": "운영",
+"sub": "수요자 참여 및 소통",
+"p": "archive-preview"
+},
+{
+"id": "food-survey",
+"n": "학교급식 설문조사",
+"c": "운영",
+"sub": "수요자 참여 및 소통",
+"p": "archive-preview"
+},
+{
+"id": "meal-monitoring",
+"n": "급식모니터링",
+"c": "운영",
+"sub": "수요자 참여 및 소통",
+"p": "archive-preview"
+},
+{
+"id": "supply-quotes",
+"n": "소모품/비품 견적서",
+"c": "운영",
+"sub": "예산 및 재정",
+"p": "archive-preview"
+},
+{
+"id": "meal-cost-settlement",
+"n": "급식비 정산 내역",
+"c": "운영",
+"sub": "예산 및 재정",
+"p": "archive-preview"
+},
+{
+"id": "facility-improvement",
+"n": "시설개선비",
+"c": "운영",
+"sub": "예산 및 재정",
+"p": "archive-preview"
+},
+{
+"id": "supplementary-budget",
+"n": "추가경정예산서",
+"c": "운영",
+"sub": "예산 및 재정",
+"p": "archive-preview"
+},
+{
+"id": "milk-program",
+"n": "우유",
+"c": "운영",
+"sub": "입찰 및 계약",
+"p": "archive-preview"
+},
+{
+"id": "market-research",
+"n": "시장조사/현품설명서",
+"c": "운영",
+"sub": "입찰 및 계약",
+"p": "archive-preview"
+},
+{
+"id": "monthly-menu-table",
+"n": "월별식단표",
+"c": "운영",
+"sub": "식단 및 조리",
+"p": "archive-preview"
+},
+{
+"id": "standard-recipe",
+"n": "표준레시피",
+"c": "운영",
+"sub": "식단 및 조리",
+"p": "archive-preview"
+},
+{
+"id": "food-cost-ratio-disclosure",
+"n": "식품비 사용비율 공개",
+"c": "운영",
+"sub": "홈페이지 관리",
+"p": "archive-preview"
+},
+{
+"id": "allergy-labeling",
+"n": "알레르기 유발식품 표시제",
+"c": "운영",
+"sub": "홈페이지 관리",
+"p": "archive-preview"
+},
+{
+"id": "livestock-grading",
+"n": "축산물등급표시제",
+"c": "운영",
+"sub": "홈페이지 관리",
+"p": "archive-preview"
+},
+{
+"id": "two-way-board",
+"n": "학교 누리집 게시판 운영",
+"c": "운영",
+"sub": "홈페이지 관리",
+"p": "archive-preview"
+},
+{
+"id": "food-photo",
+"n": "식단사진",
+"c": "운영",
+"sub": "홈페이지 관리",
+"p": "archive-preview"
+},
+{
+"id": "origin-nutrition-labeling",
+"n": "원산지 및 영양량 표시제",
+"c": "운영",
+"sub": "홈페이지 관리",
+"p": "archive-preview"
+},
+{
+"id": "hygiene-guidelines",
+"n": "위생관리지침 및 자료",
+"c": "위생",
+"sub": "위생기본계획",
+"p": "archive-preview"
+},
+{
+"id": "food-poisoning-team",
+"n": "식중독 대책반",
+"c": "위생",
+"sub": "위생기본계획",
+"p": "archive-preview"
+},
+{
+"id": "hygiene-inspection",
+"n": "위생점검표 및 운영평가표",
+"c": "위생",
+"sub": "위생기본계획",
+"p": "archive-preview"
+},
+{
+"id": "daily-hygiene-check",
+"n": "일일위생점검",
+"c": "위생",
+"sub": "위생 HACCP 서류관리",
+"p": "archive-preview"
+},
+{
+"id": "menu-inspection",
+"n": "식단검토 및 검수",
+"c": "위생",
+"sub": "위생 HACCP 서류관리",
+"p": "archive-preview"
+},
+{
+"id": "ccp-cp-record",
+"n": "CCP/CP 기록지",
+"c": "위생",
+"sub": "위생 HACCP 서류관리",
+"p": "archive-preview"
+},
+{
+"id": "ccp-cp-check",
+"n": "CCP 및 CP 점검",
+"c": "위생",
+"sub": "위생 HACCP 서류관리",
+"p": "archive-preview"
+},
+{
+"id": "hygiene-haccp-education",
+"n": "위생·HACCP 교육",
+"c": "위생",
+"sub": "위생 HACCP 서류관리",
+"p": "archive-preview"
+},
+{
+"id": "hygiene-education-cert",
+"n": "위생교육 수료증",
+"c": "위생",
+"sub": "위생관련증명서",
+"p": "archive-preview"
+},
+{
+"id": "health-checkup-report",
+"n": "건강진단결과서(구 보건증)",
+"c": "위생",
+"sub": "위생관련증명서",
+"p": "archive-preview"
+},
+{
+"id": "health-consent-form",
+"n": "건강문진 동의서(보건증X)",
+"c": "위생",
+"sub": "위생관련증명서",
+"p": "archive-preview"
+},
+{
+"id": "edu-foodwaste",
+"n": "음식물쓰레기 감량화 교육",
+"c": "교육",
+"sub": "학생대상교육",
+"p": "archive-preview"
+},
+{
+"id": "edu-sodium",
+"n": "당·나트륨 저감화 교육",
+"c": "교육",
+"sub": "학생대상교육",
+"p": "archive-preview"
+},
+{
+"id": "edu-food-nutrition",
+"n": "식품과 영양",
+"c": "교육",
+"sub": "학생대상교육",
+"p": "archive-preview"
+},
+{
+"id": "edu-diet",
+"n": "식생활",
+"c": "교육",
+"sub": "학생대상교육",
+"p": "archive-preview"
+},
+{
+"id": "edu-food-safety",
+"n": "식품위생 및 식품안전",
+"c": "교육",
+"sub": "학생대상교육",
+"p": "archive-preview"
+},
+{
+"id": "edu-eco",
+"n": "생태·환경교육",
+"c": "교육",
+"sub": "학생대상교육",
+"p": "archive-preview"
+},
+{
+"id": "edu-food-culture",
+"n": "음식문화",
+"c": "교육",
+"sub": "학생대상교육",
+"p": "archive-preview"
+},
+{
+"id": "edu-cases",
+"n": "영양교육 사례와 교수학습",
+"c": "교육",
+"sub": "학생대상교육",
+"p": "archive-preview"
+},
+{
+"id": "parent-staff-education",
+"n": "학부모·교직원 교육",
+"c": "교육",
+"sub": "학부모·교직원 대상 교육",
+"p": "archive-preview"
+},
+{
+"id": "student-autonomy",
+"n": "학생자치 연계 활동",
+"c": "교육",
+"sub": "학생자치",
+"p": "archive-preview"
+},
+{
+"id": "nutrition-counseling",
+"n": "영양상담",
+"c": "교육",
+"sub": "영양상담",
+"p": "archive-preview"
+},
+{
+"id": "nc-moe",
+"n": "교육부 매뉴얼",
+"c": "교육",
+"sub": "영양상담",
+"p": "archive-preview"
+},
+{
+"id": "nc-mfds",
+"n": "식약처 매뉴얼",
+"c": "교육",
+"sub": "영양상담",
+"p": "archive-preview"
+},
+{
+"id": "regular-curriculum",
+"n": "정규 교육과정",
+"c": "교육",
+"sub": "정규 교육과정",
+"p": "archive-preview"
+},
+{
+"id": "regular-curriculum-manual",
+"n": "정규 교육과정 매뉴얼",
+"c": "교육",
+"sub": "정규 교육과정",
+"p": "archive-preview"
+},
+{
+"id": "required-education-material",
+"n": "필수 교육 자료 (음식물쓰레기/당·나트륨)",
+"c": "교육",
+"sub": "학생대상교육",
+"p": "archive"
+},
+{
+"id": "nutrition-education-materials",
+"n": "영양·식생활 교육자료",
+"c": "교육",
+"sub": "학생대상교육",
+"p": "archive"
+}
+]
