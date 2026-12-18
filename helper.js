@@ -35,7 +35,9 @@
     "식중독지도": ["식중독 예측지도"], "경보": ["식중독조기경보시스템"], "조기경보": ["식중독조기경보시스템"],
     "유치원식단": ["유치원", "식단"], "유치원자료": ["유치원", "교육자료"], "유아": ["유치원"],
     "급식사진": ["식단사진"], "식단사진": ["급식사진"], "학사일정": ["학사 일정"],
-    "도우미": ["아카이브 도우미", "챗봇"], "챗봇": ["도우미"]
+    "도우미": ["아카이브 도우미", "챗봇"], "챗봇": ["도우미"],
+    "영양소식지": ["가정통신문", "영양 소식지"], "소식지": ["가정통신문"],
+    "제철달력": ["제철", "제철 식재료"], "제철": ["제철 식재료"], "제철식재료": ["제철"]
   };
   var FORMQ = /(서식|양식|기록지|기안문|가정통신문|안내장|계획서|파일|한글|다운|내려받|hwp|hwpx|ppt|pdf|엑셀|xlsx)/i;
   var WHENQ = /(언제|시기|몇\s*월|월에|학기|연간|일정)/;
@@ -516,11 +518,15 @@
       });
     });
     files.sort(function (a, b) { return (b.hit - a.hit) || (b.own ? 1 : 0) - (a.own ? 1 : 0) });
+    var fileHits = files.filter(function (x) { return x.hit > 0 }).length;
     if (files.length) {
       h += '<p class="nh-sn"><span>' + (wantForm ? "내려받을 서식" : "이 자료의 파일") + '</span> ' + esc(top.n) + '</p><div class="nh-fs">' +
         files.slice(0, 6).map(function (x) { return fileBtn(x.f) }).join("") + '</div>';
     } else if (wantForm) {
       h += '<p>이 업무에는 아직 올려 둔 서식 파일이 없어요. 자료실의 참고자료를 확인해 보세요.</p>';
+    }
+    if (/레시피|레서피|조리법/.test(q) && !fileHits) {
+      h += '<p class="nh-lim">개별 메뉴(예: 잡채·꽃빵) 레시피는 아카이브에 없어요. 위 자료의 <b>레시피북 PDF·표준레시피</b>에서 학교 실정에 맞게 활용해 주세요.</p>';
     }
     var siteHits = [], seenS = {};
     [top].concat(R.items.slice(1, 3).map(function (x) { return x.it })).forEach(function (it) {
