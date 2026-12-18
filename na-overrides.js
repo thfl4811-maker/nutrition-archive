@@ -2,11 +2,11 @@
    영양아카이브 자료 덮어쓰기 (na-overrides.js)
    - admin.html '자료·오타 수정'에서 고친 자료 이름·설명·링크를
      이용자 화면이 불러와 그대로 보여 줍니다.
-   - 저장 위치(Firestore): na_answers/ov_forms, ov_search, ov_annual
+   - 저장 위치(Firestore): na_answers/ov_forms, ov_search, ov_annual, ov_calendar
      관리자 쓰기·이용자 읽기가 이미 허용된 컬렉션(도우미 답 연결)을 씁니다.
-     · na_answers 문서 모양: { ov:'forms'|'search'|'annual', items:{...}, by, at }
+     · na_answers 문서 모양: { ov:'forms'|'search'|'annual'|'calendar', items:{...}, by, at }
      · items 안 값 모양: { v:'고친 값', o:'원래 값' }  (o 는 화면 글자 바꾸기·되돌리기에 씀)
-   - data/*.json 을 읽는 화면은 applyForms/applySearch/applyAnnual 로 값을 바꾸고,
+   - data/*.json 을 읽는 화면은 applyForms/applySearch/applyAnnual/applyCalendar 로 값을 바꾸고,
      자료가 HTML 안에 들어 있는 화면(archive.html, archive-preview.html)은
      화면의 글자·링크를 같은 값으로 바꿔 줍니다.
    ============================================================ */
@@ -23,14 +23,14 @@
     appId: '1:829702954282:web:7f38d1ca0e591d238d9253'
   };
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  var DOCS = { forms: 'ov_forms', search: 'ov_search', annual: 'ov_annual' };
+  var DOCS = { forms: 'ov_forms', search: 'ov_search', annual: 'ov_annual', calendar: 'ov_calendar' };
   var CK = 'na_ov_v1', TTL = 10 * 60 * 1000;
 
-  function empty() { return { forms: null, search: null, annual: null }; }
+  function empty() { return { forms: null, search: null, annual: null, calendar: null }; }
   function isEmpty(d) {
     if (!d) return true;
     var n = 0;
-    ['forms', 'search', 'annual'].forEach(function (k) { if (d[k] && d[k].items) n += Object.keys(d[k].items).length; });
+    ['forms', 'search', 'annual', 'calendar'].forEach(function (k) { if (d[k] && d[k].items) n += Object.keys(d[k].items).length; });
     return n === 0;
   }
   var S = empty();
@@ -192,6 +192,29 @@
     return obj;
   }
 
+  /* 급식달력: data/calendar-edu.json 과 archive-preview.html 의 GY 목록을 고칩니다.
+     items 키는 계기교육 날짜(d)이고, 값은 {menu:{v,o}, edu:{v,o}, …} 모양이에요.
+     유튜브 영상 목록(v)만 글자가 아니라 배열을 통째로 담습니다({v:[{id,t,a}], o:[…]}). */
+  function calKey(it, i, list) {
+    var d = String((it && it.d) || '').trim();
+    if (!d) return 'i' + i;
+    var dup = (list || []).filter(function (x) { return String((x && x.d) || '').trim() === d; }).length > 1;
+    return dup ? d + '#' + i : d;
+  }
+  function applyCalendar(list) {
+    if (!list || !list.length) return list;
+    var d = S.calendar && S.calendar.items; if (!d) return list;
+    var arr = Object.prototype.toString.call(list) === '[object Array]' ? list : null;
+    if (!arr) return list;
+    arr.forEach(function (it, i) {
+      var x = d[calKey(it, i, arr)]; if (!x) return;
+      ['n', 'menu', 'edu', 'desc', 'src', 'u'].forEach(function (k) { if (V(x[k]) != null) it[k] = V(x[k]); });
+      var vids = x.v || x.yt;
+      if (vids && Object.prototype.toString.call(vids.v) === '[object Array]') it.v = vids.v;
+    });
+    return arr;
+  }
+
   /* ---------- HTML 안에 들어 있는 자료 화면 글자·링크 바꾸기 ---------- */
   function textPairs() {
     var out = [];
@@ -322,6 +345,8 @@
     applyForms: applyForms,
     applySearch: applySearch,
     applyAnnual: applyAnnual,
+    applyCalendar: applyCalendar,
+    calKey: calKey,
     fileKey: fileKey,
     driveId: driveId,
     clearCache: clearCache,
