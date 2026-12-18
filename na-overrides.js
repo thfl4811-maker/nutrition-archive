@@ -244,8 +244,19 @@
           if (k && tmap[k]) return t.replace(k, tmap[k]);
           if (t.length > 400) return t;
           for (var j = 0; j < pairs.length; j++) {
-            var o = pairs[j][0];
-            if (o.length >= 6 && t.indexOf(o) >= 0) t = t.split(o).join(pairs[j][1]);
+            var o = pairs[j][0], v = pairs[j][1];
+            if (o.length < 6 || t.indexOf(o) < 0 || t.indexOf(v) >= 0) continue;
+            var idx = t.indexOf(o);
+            while (idx >= 0) {
+              var prev = idx > 0 ? t.charAt(idx - 1) : "";
+              var next = t.charAt(idx + o.length);
+              if (!/[가-힣]/.test(prev) && !/[가-힣]/.test(next)) {
+                t = t.slice(0, idx) + v + t.slice(idx + o.length);
+                idx = t.indexOf(o, idx + v.length);
+              } else {
+                idx = t.indexOf(o, idx + 1);
+              }
+            }
           }
           return t;
         };
