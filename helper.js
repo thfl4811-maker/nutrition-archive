@@ -114,8 +114,8 @@
 
   /* ---------------- 질문 다듬기 ---------------- */
   function toks(q) {
-    var out = [], seen = {};
-    function add(w) { w = String(w || "").trim().toLowerCase(); if (w.length < 2 && !/[a-z0-9]/i.test(w)) return; if (seen[w]) return; seen[w] = 1; out.push(w); }
+    var raw = [], seen = {};
+    function add(w) { w = String(w || "").trim().toLowerCase(); if (w.length < 2 && !/[a-z0-9]/i.test(w)) return; if (seen[w]) return; seen[w] = 1; raw.push(w); }
     String(q || "").replace(/[?!.,~'"“”‘’()\[\]{}]/g, " ").split(/\s+/).forEach(function (w) {
       w = w.trim(); if (!w) return;
       var x = w, g = 0;
@@ -124,65 +124,73 @@
       (SYN[x.toLowerCase()] || []).forEach(add);
       (SYN[w.toLowerCase()] || []).forEach(add);
     });
-    // 띄어쓰기 없이 붙여 쓴 복합어도 찾도록: 두 낱말을 붙인 형태 추가
-    for (var i = 0; i + 1 < out.length && i < 6; i++) add(out[i] + out[i + 1]);
-    var G = /^(양식|서식|기록지|파일|한글|다운|다운로드|내려받기|자료|업무|어디|있어|보기|열기|링크|주소|페이지|사이트|어딨어|뭐야)$/;
-    var o2 = out.filter(function (v) { return !G.test(v) });
-    return o2.length ? o2 : out;
+    var G = /^(양식|서식|기록지|파일|한글|다운|다운로드|내려받기|자료|업무|어디|있어|보기|열기|링크|주소|페이지|사이트|어딨어|뭐야|좀|그|이|저)$/;
+    var base = raw.filter(function (v) { return !G.test(v) });
+    if (!base.length) base = raw;
+    // 띄어쓰기 없이 붙여 쓴 복합어(음식물+쓰레기 = 음식물쓰레기)는 점수만 보태고 정답 비율 계산에서는 빼요
+    var all = base.slice(), seen2 = {};
+    all.forEach(function (v) { seen2[v] = 1 });
+    for (var i = 0; i + 1 < base.length && i < 5; i++) {
+      var j = base[i] + base[i + 1];
+      if (j.length >= 3 && !seen2[j]) { seen2[j] = 1; all.push(j) }
+    }
+    return { all: all, base: base };
   }
 
-  function score(it, ts, qc) {
-    var s = 0, hit = 0;
-    var nameC = it.nameC, pathC = it.pathC;
+  function score(it, T, qc) {
+    var s = 0, nameC = it.nameC, pathC = it.pathC;
     if (qc && nameC) {
       if (nameC === qc) s += 140;
       else if (nameC.indexOf(qc) >= 0) s += 70;
       else if (qc.length >= 3 && qc.indexOf(nameC) >= 0 && nameC.length >= 3) s += 46;
     }
-    ts.forEach(function (t) {
-      var got = 0;
-      if (nameC.indexOf(t) >= 0) { s += 16; got = 1 }
-      if (it.fileC && it.fileC.indexOf(t) >= 0) { s += 10; got = 1 }
-      if (pathC && pathC.indexOf(t) >= 0) { s += 7; got = 1 }
-      if (it.headC && it.headC.indexOf(t) >= 0) { s += 6; got = 1 }
-      if (it.relC && it.relC.indexOf(t) >= 0) { s += 4; got = 1 }
+    T.all.forEach(function (t) {
+      if (nameC.indexOf(t) >= 0) s += 16;
+      if (it.fileC && it.fileC.indexOf(t) >= 0) s += 10;
+      if (pathC && pathC.indexOf(t) >= 0) s += 7;
+      if (it.headC && it.headC.indexOf(t) >= 0) s += 6;
+      if (it.relC && it.relC.indexOf(t) >= 0) s += 4;
       var c = 0, x = it.secC || "", i = -1;
       while ((i = x.indexOf(t, i + 1)) >= 0 && c < 8) c++;
-      if (c) { s += Math.min(c, 8) * 1.5; got = 1 }
-      if (got) hit++;
+      if (c) s += Math.min(c, 8) * 1.5;
     });
-    return { s: s, hit: hit, cov: ts.length ? hit / ts.length : 0 };
+    var hit = 0;
+    T.base.forEach(function (t) {
+      if (nameC.indexOf(t) >= 0 || (it.fileC && it.fileC.indexOf(t) >= 0) || (pathC && pathC.indexOf(t) >= 0) || (it.headC && it.headC.indexOf(t) >= 0) || (it.secC && it.secC.indexOf(t) >= 0)) hit++;
+    });
+    return { s: s, hit: hit, cov: T.base.length ? hit / T.base.length : 0 };
   }
 
-  function scoreAnnual(row, ts, qc) {
+  function scoreAnnual(row, T, qc) {
     var s = 0, hit = 0;
     if (qc && row.nameC.indexOf(qc) >= 0) s += 80;
-    ts.forEach(function (t) {
-      var got = 0;
-      if (row.nameC.indexOf(t) >= 0) { s += 20; got = 1 }
-      else if (row.textC.indexOf(t) >= 0) { s += 6; got = 1 }
-      if (got) hit++;
+    T.all.forEach(function (t) {
+      if (row.nameC.indexOf(t) >= 0) s += 20;
+      else if (row.textC.indexOf(t) >= 0) s += 6;
     });
-    return { s: s, hit: hit, cov: ts.length ? hit / ts.length : 0 };
+    T.base.forEach(function (t) {
+      if (row.textC.indexOf(t) >= 0) hit++;
+    });
+    return { s: s, hit: hit, cov: T.base.length ? hit / T.base.length : 0 };
   }
 
   function rank(q) {
-    var ts = toks(q), qc = nrm(q);
-    var items = (IDX && IDX.items || []).map(function (it) { return { it: it, r: score(it, ts, qc) } })
+    var T = toks(q), qc = nrm(q);
+    var items = (IDX && IDX.items || []).map(function (it) { return { it: it, r: score(it, T, qc) } })
       .filter(function (x) { return x.r.s > 0 })
       .sort(function (a, b) { return b.r.s - a.r.s });
-    var ann = (IDX && IDX.annual || []).map(function (row) { return { row: row, r: scoreAnnual(row, ts, qc) } })
+    var ann = (IDX && IDX.annual || []).map(function (row) { return { row: row, r: scoreAnnual(row, T, qc) } })
       .filter(function (x) { return x.r.s > 0 && x.r.cov >= 0.5 })
       .sort(function (a, b) { return b.r.s - a.r.s });
-    return { ts: ts, qc: qc, items: items, ann: ann };
+    return { ts: T.all, T: T, qc: qc, items: items, ann: ann };
   }
 
   function loose(q) {
-    var ts = toks(q), out = [];
-    if (!ts.length) return out;
+    var T = toks(q), out = [];
+    if (!T.base.length) return out;
     (IDX.items || []).forEach(function (it) {
       var s = 0;
-      ts.forEach(function (t) {
+      T.base.forEach(function (t) {
         if (t.length < 2) return;
         for (var i = 0; i + 2 <= t.length; i++) {
           var g = t.slice(i, i + 2);
