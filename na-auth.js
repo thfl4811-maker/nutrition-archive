@@ -194,7 +194,29 @@
     showGate('<div class="ng-lock">⚠️</div><h1>로그인 장치를 불러오지 못했어요</h1><p>인터넷 연결을 확인한 뒤 새로고침해 주세요. 학교망에서 계속 안 되면 휴대폰 데이터로 접속해 보세요.</p><button class="ng-btn" onclick="location.reload()">새로고침</button>' + HOME);
   });
 
+  function loginHelp(e, t0) {
+    var c = (e && e.code) || '';
+    if (c === 'auth/cancelled-popup-request') return;
+    if (c === 'auth/popup-closed-by-user' && Date.now() - t0 > 4000) return;
+    var old = document.getElementById('na-lhelp'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'na-lhelp';
+    d.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147483000;max-width:min(520px,92vw);background:#fff;color:#222;border:2px solid #e5484d;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);font:14.5px/1.6 Pretendard,system-ui,sans-serif';
+    d.innerHTML = '<b style="font-size:15.5px">로그인 창이 열리지 않았어요</b><ol style="margin:6px 0 4px 18px;padding:0">' +
+      '<li>주소창 오른쪽 <b>팝업 차단 아이콘 → \'항상 허용\'</b> 후 다시 로그인</li>' +
+      '<li>크롬 <b>시크릿 창(Ctrl+Shift+N)</b>이나 <b>엣지</b>에 주소를 붙여 넣고 다시 시도</li>' +
+      '<li>학교망이면 <b>휴대폰 핫스팟</b>으로 연결해서 시도</li>' +
+      '<li>메신저·카톡 안에서 열었다면 주소를 <b>크롬에 직접</b> 붙여 넣기</li></ol>' +
+      '<small style="color:#888">(' + (c || (e && e.message) || '알 수 없음') + ')</small> ' +
+      '<button type="button" style="float:right;border:1px solid #ccc;background:#f5f5f5;border-radius:8px;padding:3px 10px;cursor:pointer">닫기</button>';
+    d.querySelector('button').onclick = function () { d.remove(); };
+    document.body.appendChild(d);
+  }
+
   function login() {
+    var t0 = Date.now();
+    return login0().catch(function (e) { loginHelp(e, t0); throw e; });
+  }
+  function login0() {
     var p = new M.A.GoogleAuthProvider();
     p.setCustomParameters({ prompt: 'select_account' });
     return M.A.signInWithPopup(auth, p).catch(function (e) {
