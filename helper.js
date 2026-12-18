@@ -70,7 +70,7 @@
     ]).then(function (r) {
       var s = r[0] || [], f = r[1] || [], a = r[2] || {}, gy = r[3] || [], base = r[4] || [];
       try {
-        if (window.NA_OV) { NA_OV.applySearch(s); NA_OV.applyForms(f); NA_OV.applyAnnual(a); }
+        if (window.NA_OV) { NA_OV.applySearch(s); NA_OV.applyForms(f); NA_OV.applyAnnual(a); if (NA_OV.applyCalendar) NA_OV.applyCalendar(gy); }
       } catch (e) {}
       IDX = buildIndex(s, f, a, gy, base);
       return IDX;
