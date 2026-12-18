@@ -68,6 +68,7 @@ ul.kl{list-style:none;margin:0 0 8px;padding:0 0 0 4px}ul.kl li{display:flex;gap
 <body>
 <header id="siteNav" data-active="annual"></header>
 <script src="nav.js?v=20261215a"></script><script src="na-auth.js?v=20261218b" data-gate="1"></script>
+<script src="na-overrides.js?v=20261218a"></script>
 <main class="wrap wide">
   <section class="hero">
     <div class="eyebrow">영양교사 업무 아카이브 · 연간업무계획</div>
@@ -120,9 +121,9 @@ document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.datase
 document.getElementById("ctabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;sub=null;history.replaceState(null,"","#"+tab);render()});
 document.getElementById("subtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sub=b.dataset.s;render()});
 document.getElementById("reset").onclick=()=>{if(confirm("체크 표시를 모두 지울까요?")){CK={};ST.set(CK);render()}};
-Promise.all([fetch("data/annual.json?v=20261218a").then(r=>r.json()),fetch("data/forms.json?v=20261216b").then(r=>r.json()),fetch("data/search.json?v=20261216c").then(r=>r.json())]).then(([a,f,s])=>{A=a;f.forEach(it=>FORMS[it.id]=it.f);s.forEach(it=>NAMES[it.id]=it.n);const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h;render()});
+Promise.all([fetch("data/annual.json?v=20261218h").then(r=>r.json()),fetch("data/forms.json?v=20261218h").then(r=>r.json()),fetch("data/search.json?v=20261218h").then(r=>r.json()),(window.NA_OV?NA_OV.load().catch(()=>null):Promise.resolve(null))]).then(([a,f,s])=>{try{if(window.NA_OV){NA_OV.applyAnnual(a);NA_OV.applyForms(f);NA_OV.applySearch(s)}}catch(e){}A=a;f.forEach(it=>FORMS[it.id]=it.f);s.forEach(it=>NAMES[it.id]=it.n);const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h;render()});
 </script>
-<script src="helper.js?v=20261215c"></script>
+<script src="helper.js?v=20261218h"></script>
 <style>
 #sp{position:fixed;inset:0;z-index:900;display:none}#sp.on{display:block}
 #sp .dim{position:absolute;inset:0;background:rgba(30,24,16,.28)}
