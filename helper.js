@@ -2,10 +2,12 @@
    · data/search.json(업무 자료) + data/forms.json(서식·파일) + data/annual.json(연간 일정) 통합 검색
    · admin.html에서 고친 자료 이름·링크(na-overrides.js 덮어쓰기)도 반영
    · 답에는 '어디에 있는지(분류 › 소분류 › 자료명)'와 바로가기·내려받기 버튼을 함께 보여 줌
-   · HWP·PDF 파일 속 글자까지는 읽지 못함(제목·파일명·정리된 본문으로 찾음) */
+   · 핵심 PDF 23종(data/pdf-meta.json + data/pdf-index/*.json)은 첫 질문 때 지연 로딩해
+     본문 구절과 쪽수(p.N)까지 찾아 줌 — 스캔본 7종·글자 깨짐 1종·HWP 파일 속 글자는 제외 */
 !function () {
   if (window.__naHelper) return; window.__naHelper = 1;
   var IDX = null, loading = null;
+  var PDF = null, pdfLoading = null, PDFV = "20261222a";
 
   var STOP = /(은|는|이|가|을|를|에|에서|의|로|으로|도|만|과|와|랑|이랑|하고|해|요|나요|까요|어요|아요|있어|있나요|어디|어디에|뭐|무엇|어떻게|알려줘|알려|주세요|줘|찾아줘|찾아|궁금해|있어요|해야돼|해야해|해야|하나요|해요|돼|되나요|이야|인가요|야)$/;
   var SYN = {
@@ -428,18 +430,169 @@
     }).join("") + '</div>';
   }
 
-  function noData(q, ts) {
+  function noData(q, ts, pb) {
     var guess = loose(q).map(function (x) {
       return '<a class="nh-f" href="archive-preview.html?item=' + encodeURIComponent(x.it.id) + '"><span class="nh-k">자료</span><span class="nh-ft">' + esc(x.it.n) + '</span><span class="nh-sz">' + esc(x.it.c) + '</span><span aria-hidden="true">↗</span></a>';
     }).join("");
     var e = encodeURIComponent(q);
     return '<p class="nh-ans">아카이브 자료에서는 <b>' + esc(q) + '</b>에 딱 맞는 자료를 찾지 못했어요.</p>' +
       (guess ? '<p class="nh-sn"><span>이런 자료는 어떠세요?</span></p><div class="nh-fs">' + guess + '</div>' : "") +
-      '<p class="nh-lim">자료 이름·파일 이름·아카이브에 정리된 본문으로 찾아요. HWP·PDF 파일 속 글자까지는 읽지 못해요.</p>' +
+      (pb || "") +
+      PDF_LIM +
       '<div class="nh-fs">' +
       '<a class="nh-f" href="https://more.goe.go.kr/schoollunch/index.do" target="_blank" rel="noopener"><span class="nh-k">링크</span><span class="nh-ft">경기 미래학교급식 플랫폼(교육급식정보나눔방)</span>↗</a>' +
       '<a class="nh-f" href="https://www.law.go.kr/LSW/totalSearch.do?query=' + e + '" target="_blank" rel="noopener"><span class="nh-k">링크</span><span class="nh-ft">국가법령정보센터에서 「' + esc(q) + '」 찾기</span>↗</a>' +
       '<a class="nh-f" href="https://www.foodsafetykorea.go.kr/portal/search/total.do?searchTerm=' + e + '" target="_blank" rel="noopener"><span class="nh-k">링크</span><span class="nh-ft">식품안전나라에서 찾기</span>↗</a></div>';
+  }
+
+  /* ---------------- PDF 23종 본문 색인 (첫 질문 때 지연 로딩) ---------------- */
+  var PDF_LIM = '<p class="nh-lim">핵심 PDF 23종 본문에서 원문 구절과 쪽수를 찾았어요. 스캔본·HWP 파일 속 글자는 제외돼요.</p>';
+  function loadPdf() {
+    if (PDF) return Promise.resolve(PDF);
+    if (pdfLoading) return pdfLoading;
+    var urls = ["data/pdf-meta.json?v=" + PDFV, "data/pdf-index/hygiene.json?v=" + PDFV, "data/pdf-index/policy.json?v=" + PDFV, "data/pdf-index/recipe.json?v=" + PDFV, "data/pdf-index/edu.json?v=" + PDFV];
+    pdfLoading = Promise.all(urls.map(function (u) {
+      return fetch(u).then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null });
+    })).then(function (res) {
+      var meta = res[0] || {}, items = meta.items || meta.docs || [];
+      var byId = {};
+      items.forEach(function (m) {
+        var o = byId[m.id] || (byId[m.id] = { id: m.id, title: m.title, aliases: [], category: m.category, cat: m.cat, url: m.url, viewUrl: m.viewUrl, status: m.status, note: m.note || "", pages: m.pages || 0 });
+        [m.title].concat(m.aliases || []).forEach(function (t) { if (t && o.aliases.indexOf(t) < 0) o.aliases.push(t) });
+      });
+      var docs = [];
+      res.slice(1).forEach(function (f) {
+        if (!f || !f.docs) return;
+        f.docs.forEach(function (d) {
+          var m = byId[d.id] || {};
+          d.title = d.title || m.title || "";
+          d.cat = d.cat || m.cat || "";
+          d.category = d.category || m.category || "";
+          d.viewUrl = d.viewUrl || m.viewUrl || d.url || "";
+          d.aliases = d.aliases && d.aliases.length ? d.aliases : (m.aliases || []);
+          d.titleC = nrm([d.title].concat(d.aliases || []).join(" "));
+          d._p = (d.text || []).map(function (x) { return { p: x[0], t: x[1], n: nrm(x[1]) }; });
+          docs.push(d);
+        });
+      });
+      PDF = { items: items, byId: byId, docs: docs, ok: docs.length > 0 };
+      return PDF;
+    });
+    return pdfLoading;
+  }
+  function pdfCount(x, t) {
+    var c = 0, i = -1;
+    while ((i = x.indexOf(t, i + 1)) >= 0 && c < 12) c++;
+    return c;
+  }
+  function pdfSearch(q) {
+    if (!PDF || !PDF.ok) return [];
+    var T = toks(q), qc = nrm(q);
+    function okTok(t) { return t.length >= 2 || /[a-z0-9]/i.test(t) }
+    var all = T.all.filter(okTok), base = T.base.filter(okTok);
+    if (!all.length) return [];
+    if (!base.length) base = all.slice();
+    var strict = [], loose = [];
+    PDF.docs.forEach(function (d) {
+      var titleC = d.titleC || "";
+      var titleCover = 0, docSc = 0;
+      base.forEach(function (t) { if (titleC.indexOf(t) >= 0) { titleCover++; docSc += 26 } });
+      all.forEach(function (t) { if (base.indexOf(t) < 0 && titleC.indexOf(t) >= 0) docSc += 6 });
+      if (qc.length >= 3 && titleC.indexOf(qc) >= 0) docSc += 45;
+      var phrase = base.length >= 2 ? base.join("") : "";
+      var maxNeed = base.length, minNeed = Math.max(1, base.length - (base.length >= 3 ? 1 : 0));
+      var pages = d._p || [];
+      for (var i = 0; i < pages.length; i++) {
+        var pg = pages[i], n = pg.n, sc = 0, pageHits = 0;
+        base.forEach(function (t) {
+          var c = pdfCount(n, t);
+          if (c) { pageHits++; sc += 14 + Math.min(c - 1, 4) * 3 }
+        });
+        if (!sc) continue;
+        var union = titleCover;
+        base.forEach(function (t) { if (titleC.indexOf(t) < 0 && n.indexOf(t) >= 0) union++ });
+        if (!union) continue;
+        all.forEach(function (t) {
+          if (base.indexOf(t) >= 0) return;
+          var c = pdfCount(n, t);
+          if (c) sc += Math.min(c, 3) * 2;
+        });
+        if (phrase && n.indexOf(phrase) >= 0) sc += 15;
+        if (!sc) continue;
+        var total = sc + docSc * 0.5;
+        var hit = { d: d, p: pg.p, t: pg.t, n: n, sc: total, tok: [] };
+        if (union >= maxNeed) strict.push(hit);
+        else if (union >= minNeed) loose.push(hit);
+      }
+    });
+    var pool = strict.length ? strict : loose;
+    pool.sort(function (a, b) { return b.sc - a.sc });
+    var out = [], perDoc = {}, picked = {};
+    for (var i = 0; i < pool.length && out.length < 5; i++) {
+      var x = pool[i], k = x.d.id;
+      if ((perDoc[k] || 0) >= 2) continue;
+      var key = k + "#" + x.p; if (picked[key]) continue; picked[key] = 1;
+      perDoc[k] = (perDoc[k] || 0) + 1;
+      x.tok = all.filter(function (t) { return x.n.indexOf(t) >= 0 });
+      if (!x.tok.length) x.tok = base.slice();
+      out.push(x);
+    }
+    out.forEach(function (x) { x.sn = pdfSnippet(x.t, x.tok) });
+    return out;
+  }
+  /* 발췌문에서 검색어 위치를 중심으로 100~160자 창을 잘라요 (공백·문장부호를 무시한 정규화 위치를 원문 위치로 되돌림) */
+  function pdfNormMap(s) {
+    var out = [], map = [], drop = /[\s?!.,~'"“”‘’()\[\]{}·:;\/\\|+_—–\-]/;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (drop.test(ch)) continue;
+      var lo = ch.toLowerCase();
+      for (var k = 0; k < lo.length; k++) { out.push(lo.charAt(k)); map.push(i) }
+    }
+    return { n: out.join(""), map: map };
+  }
+  function pdfSnippet(raw, tons) {
+    raw = String(raw || "");
+    var ws = tons.filter(function (t) { return t.length >= 2 }).slice().sort(function (a, b) { return b.length - a.length });
+    var pos = -1, M = null;
+    for (var i = 0; i < ws.length && pos < 0; i++) {
+      if (!M) M = pdfNormMap(raw);
+      var k = M.n.indexOf(ws[i]);
+      if (k >= 0) pos = M.map[k];
+    }
+    if (pos < 0) pos = 0;
+    var LEN = 150, st = Math.max(0, pos - 46), en = Math.min(raw.length, st + LEN);
+    if (en - st < LEN) st = Math.max(0, en - LEN);
+    return (st > 0 ? "…" : "") + raw.slice(st, en).trim() + (en < raw.length ? "…" : "");
+  }
+  /* esc() 후 한 번에 <mark> 처리 — 토큰을 길이순으로 합쳐 겹침·중복 태그를 막음
+     영문 토큰은 낱말 경계만 표시(예: CCP가 HACCP 안에서 강조되지 않게) */
+  function markTok(text, tons) {
+    var h = esc(text);
+    var ws = tons.filter(function (t) { return t.length >= 2 }).slice().sort(function (a, b) { return b.length - a.length });
+    if (!ws.length) return h;
+    var re = new RegExp("(" + ws.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") }).join("|") + ")", "gi");
+    return h.replace(re, function (m, g, off, all) {
+      var first = m.charAt(0), last = m.charAt(m.length - 1);
+      if (/[a-z0-9]/i.test(first) && off > 0 && /[a-z]/i.test(all.charAt(off - 1))) return m;
+      if (/[a-z0-9]/i.test(last) && off + m.length < all.length && /[a-z]/i.test(all.charAt(off + m.length))) return m;
+      return "<mark>" + m + "</mark>";
+    });
+  }
+  function pdfBox(q) {
+    var hits = pdfSearch(q);
+    if (!hits.length) return "";
+    var h = '<div class="nh-doc"><div class="nh-doc-h">📄 문서 안에서 찾았어요 (' + hits.length + '건)</div>';
+    hits.forEach(function (x) {
+      var d = x.d;
+      h += '<div class="nh-hit"><div class="nh-hit-top">' +
+        '<span class="nh-cat c-' + esc(d.category) + '">' + esc(d.cat || d.category) + '</span>' +
+        '<b class="nh-hit-t">' + esc(d.title) + '</b>' +
+        '<span class="nh-hit-p">p.' + x.p + '</span>' +
+        '<a class="nh-hit-a" href="' + esc(d.viewUrl || d.url) + '" target="_blank" rel="noopener" title="원문 PDF 열기">↗</a>' +
+        '</div><div class="nh-hit-x">' + markTok(x.sn, x.tok) + '</div></div>';
+    });
+    return h + '</div>';
   }
 
   /* ---------------- 답 만들기 ---------------- */
@@ -476,13 +629,14 @@
     }
 
     if (!ok) {
+      var pb0 = pdfBox(q);
       if (h) {
         if (R.ann[1]) h += '<div class="nh-annd nh-more-in">다른 일정: ' + R.ann.slice(1, 3).map(function (x) { return esc((x.row.m ? x.row.m + " " : "") + x.row.t) }).join(" · ") + '</div>';
-        return h;
+        return h + pb0;
       }
-      if (gyBest) return gyCard(gyBest.row, ts);
-      if (annBest) return annBox(annBest.row, ts);
-      return noData(q, ts);
+      if (gyBest) return gyCard(gyBest.row, ts) + pb0;
+      if (annBest) return annBox(annBest.row, ts) + pb0;
+      return noData(q, ts, pb0);
     }
 
     var top = best.it, KT = KF ? IDX.byId[KF.id] : null;
@@ -551,7 +705,8 @@
     if (R.ann.length && !annShown && wantWhen) {
       h += annBox(R.ann[0].row, ts); annShown = true;
     }
-    h += '<p class="nh-lim">HWP·PDF 파일 속 글자까지는 읽지 못해요. 자료 이름·파일 이름·정리된 본문으로 찾았어요.</p>';
+    h += pdfBox(q);
+    h += PDF_LIM;
     return h;
   }
 
@@ -565,6 +720,7 @@
     '.nh-where{background:#f3f7f1;border:1px solid #cfe3d2;border-radius:12px;padding:9px 11px;margin:2px 0 8px;font-size:14.5px;line-height:1.5}.nh-where b{display:block;font-size:15.5px;margin:2px 0 1px}.nh-where .nh-wt{font-size:12px;font-weight:800;color:#2e7d55;letter-spacing:.02em}.nh-path{display:block;color:#4a5568;font-size:13.5px}.nh-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}.nh-go2{font-size:13.5px;font-weight:800;color:#2f58b5;text-decoration:none}.nh-go2:hover{text-decoration:underline}.nh-where-ann{background:#fdf6e8;border-color:#efd9b0}.nh-where-ann .nh-wt{color:#b5651d}.nh-annd{font-size:14px;color:#4a5568;margin-top:3px}.nh-more-in{margin-top:4px}.nh-where-gy{background:#eef4fb;border-color:#c8dcf3}.nh-where-gy .nh-wt{color:#2f5fd0}.nh-where-gd{background:#f6f3fb;border-color:#dcd2f0}.nh-where-gd .nh-wt{color:#6b4bb0}' +
     '.nh-card{border-top:1px dashed #e7e0d3;margin-top:6px;padding-top:8px}.nh-card:first-child{border:0;margin:0;padding:0}.nh-ct{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nh-ct small{color:#6b7280;font-size:12.5px}.nh-cat{font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;background:#efeee8}.nh-cat.c-운영{background:#fdf0e1;color:#9a5a17}.nh-cat.c-위생{background:#e8efff;color:#2f58b5}.nh-cat.c-교육{background:#e5f4ea;color:#2c7a47}' +
     '.nh-ans{font-size:15.5px;background:#f6f2ea;border-radius:10px;padding:9px 11px;margin:0 0 8px!important}.nh-ans b{color:#1d232b}.nh-bad{margin-top:8px;font-size:12.5px;color:#8a8577}.nh-bad button{border:1px solid #E3E0D6;background:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;color:#6B6455;cursor:pointer}.nh-src{font-size:12.5px;color:#8a6a3a}.nh-sup{display:block;margin-top:6px;font-size:14px;color:#4a5568}.nh-sn{font-size:14px;color:#4a5568;margin:6px 0!important}.nh-sn span{font-weight:700;color:#8a6a3a;margin-right:4px}.nh-go{display:inline-block;font-weight:700;font-size:14px;margin-top:2px}.nh-more{font-size:13.5px;color:#6b7280}.nh-more a{font-weight:700}.nh-path2{color:#8b93a3;font-size:12px}.nh-lim{font-size:12.5px;color:#8b93a3;margin-top:8px!important;border-top:1px dashed #e7e0d3;padding-top:6px}' +
+    '.nh-doc{margin-top:8px;border-top:1px dashed #e7e0d3;padding-top:8px}.nh-doc-h{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#2f58b5;margin-bottom:4px}.nh-hit{border:1px solid #dbe4f7;background:#f7f9ff;border-radius:10px;padding:7px 9px;margin:5px 0;font-size:13.5px;line-height:1.55}.nh-hit-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px}.nh-hit-t{font-size:13.5px;color:#1d232b;font-weight:800}.nh-hit-p{font-size:11.5px;font-weight:800;color:#4a5568;background:#e9edf6;border-radius:5px;padding:1px 6px;flex:none}.nh-hit-a{margin-left:auto;font-size:14px;font-weight:800;color:#2f58b5;text-decoration:none;flex:none}.nh-hit-x{color:#334155;font-size:13.5px}.nh-hit-x mark{background:#fff1a8;color:inherit;padding:0 1px;border-radius:2px}.nh-cat.c-hygiene{background:#e8efff;color:#2f58b5}.nh-cat.c-policy{background:#fdf0e1;color:#9a5a17}.nh-cat.c-recipe{background:#f3e9fb;color:#6b3fa0}.nh-cat.c-edu{background:#e5f4ea;color:#2c7a47}' +
     '.nh-in{display:flex;gap:8px;padding:12px;border-top:1px solid #efe9dd;background:#fff}.nh-in input{flex:1;min-width:0;border:1.5px solid #1d232b;border-radius:12px;padding:10px 12px;font:inherit;font-size:15.5px;outline:0}.nh-in button{border:0;background:#2f58b5;color:#fff;border-radius:12px;padding:0 16px;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}' +
     '@media(max-width:640px){.nh-fab{right:14px;bottom:14px;padding:12px 15px}.nh-panel{right:8px;left:8px;width:auto;bottom:76px;height:calc(100vh - 150px)}}';
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -578,8 +734,8 @@
   try { var sv = JSON.parse(sessionStorage.getItem(SK) || "null"); if (sv && sv.h) { msgs.innerHTML = sv.h; inp.value = sv.v || ""; if (sv.o) { pn.hidden = false; setTimeout(function () { msgs.scrollTop = msgs.scrollHeight }, 0); load() } } } catch (e) {}
   window.addEventListener("pagehide", save);
   function add(cls, html) { var d = document.createElement("div"); d.className = "nh-m " + cls; d.innerHTML = html; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; save(); return d }
-  var EX = ["검수서 양식", "교육자료 어디 있어?", "급식소위원회 몇 번 해야 해?", "음식물 쓰레기 줄이기 교육", "보건증 유효기간", "학부모 모니터링 가정통신문", "연간업무계획 3월"];
-  function hello() { add("nh-bot", '<p>안녕하세요! 자료실·서식모음·연간업무계획에서 <b>자료가 어디 있는지</b> 찾아 드려요.</p><p>업무 이름이나 궁금한 내용을 물어보세요.</p><div class="nh-chips">' + EX.map(function (e) { return '<button type="button">' + esc(e) + '</button>' }).join("") + '</div>') }
+  var EX = ["보존식 보관 기준", "검수서 양식", "교육자료 어디 있어?", "급식소위원회 몇 번 해야 해?", "음식물 쓰레기 줄이기 교육", "보건증 유효기간", "학부모 모니터링 가정통신문", "연간업무계획 3월"];
+  function hello() { add("nh-bot", '<p>안녕하세요! 자료실·서식모음·연간업무계획과 <b>핵심 PDF 23종 본문</b>에서 자료와 원문 구절을 찾아 드려요.</p><p>업무 이름이나 궁금한 내용을 물어보세요.</p><div class="nh-chips">' + EX.map(function (e) { return '<button type="button">' + esc(e) + '</button>' }).join("") + '</div>') }
   function custom(q, A) {
     var nq = nrm(q), best = null, bl = 0;
     (A || []).forEach(function (a) {
@@ -604,7 +760,7 @@
     add("nh-me", esc(q)); inp.value = "";
     var b = add("nh-bot", "<p>찾고 있어요…</p>");
     var AP = (window.NA_AUTH && NA_AUTH.getAnswers) ? NA_AUTH.getAnswers() : Promise.resolve([]);
-    Promise.all([load(), AP.catch(function () { return [] })]).then(function (r) {
+    Promise.all([load(), AP.catch(function () { return [] }), loadPdf()]).then(function (r) {
       var ch = custom(q, r[1]), ah = ch || answer(q), miss = !ch && /찾지 못했어요/.test(ah);
       b.innerHTML = ah + (miss ? "" : '<div class="nh-bad"><button type="button" data-bq="' + esc(q) + '">원하는 답이 아니에요</button></div>');
       msgs.scrollTop = msgs.scrollHeight; save();
@@ -622,6 +778,6 @@
   });
   window.NAHelper = {
     open: function (q) { pn.hidden = false; if (!msgs.children.length) hello(); if (q) ask(q) },
-    answer: function (q) { return load().then(function () { return answer(q) }) }
+    answer: function (q) { return Promise.all([load(), loadPdf()]).then(function () { return answer(q) }) }
   };
 }();
