@@ -9,6 +9,17 @@
   var IDX = null, loading = null;
   var PDF = null, pdfLoading = null, PDFV = "20261222a";
 
+  /* 느린 요청 하나 때문에 답변이 멈추지 않도록, 제한 시간이 지나거나 실패하면 폴백 값으로 넘어가요 */
+  function withTimeout(p, ms, fb) {
+    return new Promise(function (resolve) {
+      var done = false, t = null;
+      function val() { try { return typeof fb === "function" ? fb() : fb; } catch (e) { return undefined; } }
+      function finish(v) { if (done) return; done = true; clearTimeout(t); resolve(v); }
+      t = setTimeout(function () { finish(val()); }, ms);
+      Promise.resolve(p).then(function (v) { finish(v); }, function () { finish(val()); });
+    });
+  }
+
   var STOP = /(은|는|이|가|을|를|에|에서|의|로|으로|도|만|과|와|랑|이랑|하고|해|요|나요|까요|어요|아요|있어|있나요|어디|어디에|뭐|무엇|어떻게|알려줘|알려|주세요|줘|찾아줘|찾아|궁금해|있어요|해야돼|해야해|해야|하나요|해요|돼|되나요|이야|인가요|야)$/;
   var SYN = {
     "보건증": ["건강진단", "건강진단결과서"], "건강진단": ["보건증", "건강진단결과서"],
@@ -76,7 +87,7 @@
       } catch (e) {}
       IDX = buildIndex(s, f, a, gy, base);
       return IDX;
-    });
+    }).catch(function () { loading = null; return null; });
     return loading;
   }
 
@@ -724,9 +735,10 @@
         });
       });
       docs.forEach(function (d) { d._w = docWeight(d); });
-      PDF = { items: items, byId: byId, docs: docs, ok: docs.length > 0 };
+      if (!docs.length) { pdfLoading = null; return null; }   /* 받은 게 없으면 다음 질문 때 다시 시도해요 */
+      PDF = { items: items, byId: byId, docs: docs, ok: true };
       return PDF;
-    });
+    }).catch(function () { pdfLoading = null; return null; });
     return pdfLoading;
   }
   function pdfCount(x, t) {
@@ -1139,13 +1151,23 @@
     q = (q || "").trim(); if (!q) return;
     add("nh-me", esc(q)); inp.value = "";
     var b = add("nh-bot", "<p>찾고 있어요…</p>");
-    var AP = (window.NA_AUTH && NA_AUTH.getAnswers) ? NA_AUTH.getAnswers() : Promise.resolve([]);
-    Promise.all([load(), AP.catch(function () { return [] }), loadPdf()]).then(function (r) {
-      var ch = custom(q, r[1]), ah = ch || answer(q), miss = !ch && /찾지 못했어요/.test(ah);
+    /* 모바일에서 Firestore(AP)·PDF 색인이 느리거나 실패해도 기다리느라 멈추지 않게 각각 제한 시간을 둬요.
+       PDF 색인은 백그라운드에서 계속 받아 두고, 다 받아지면 다음 질문부터 반영돼요. */
+    var LOADP = withTimeout(Promise.resolve().then(load), 6000, null);
+    var AP = withTimeout(Promise.resolve().then(function () {
+      return (window.NA_AUTH && NA_AUTH.getAnswers) ? NA_AUTH.getAnswers() : [];
+    }), 2500, []);
+    var PDFP = withTimeout(Promise.resolve().then(loadPdf), 3000, null);
+    Promise.all([LOADP, AP, PDFP]).then(function (r) {
+      if (!r[0]) { b.innerHTML = "<p>자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>"; msgs.scrollTop = msgs.scrollHeight; save(); return; }
+      var ch = custom(q, r[1] || []), ah = ch || answer(q), miss = !ch && /찾지 못했어요|불러오지 못했어요/.test(ah);
       b.innerHTML = ah + (miss ? "" : '<div class="nh-bad"><button type="button" data-bq="' + esc(q) + '">원하는 답이 아니에요</button></div>');
       msgs.scrollTop = msgs.scrollHeight; save();
       try { window.NA_AUTH && NA_AUTH.logQ && NA_AUTH.logQ(q, !miss) } catch (e) {}
-    }).catch(function () { b.innerHTML = "<p>자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>" });
+    }).catch(function () {
+      b.innerHTML = "<p>자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>";
+      msgs.scrollTop = msgs.scrollHeight; save();
+    });
   }
   fab.onclick = function () { pn.hidden = !pn.hidden; if (!pn.hidden) { if (!msgs.children.length) hello(); inp.focus(); load() } save() };
   pn.querySelector(".nh-x").onclick = function () { pn.hidden = true; save() };
@@ -1158,6 +1180,9 @@
   });
   window.NAHelper = {
     open: function (q) { pn.hidden = false; if (!msgs.children.length) hello(); if (q) ask(q) },
-    answer: function (q) { return Promise.all([load(), loadPdf()]).then(function () { return answer(q) }) }
+    answer: function (q) {
+      return Promise.all([withTimeout(Promise.resolve().then(load), 6000, null), withTimeout(Promise.resolve().then(loadPdf), 3000, null)])
+        .then(function (r) { return r[0] ? answer(q) : "<p>자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>"; });
+    }
   };
 }();
