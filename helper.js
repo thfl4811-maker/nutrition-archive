@@ -527,6 +527,55 @@
   function docShort(d) {
     return String(d && d.title || "").replace(/\s*\([^)]{0,12}\)\s*$/, "").replace(/\s+/g, " ").trim();
   }
+  /* 접힌 '원문 발췌' 요약 줄에 쓸 짧은 문서 이름 — 긴 기관명 접두·연도 표기·괄호 주석을 줄여
+     모바일에서도 '2건 · 학부모 모니터단 p.14'처럼 문서가 바로 보이게 해요 */
+  function shortDocName(t) {
+    var s = String(t || "").replace(/\s+/g, " ").trim();
+    if (!s) return "PDF";
+    var ym = s.match(/(?:^|[\s(])((?:19|20)\d{2})\s*년?/);
+    var yr = ym ? ym[1] : "";
+    var R = [
+      [/학부모\s*모니터단/, "학부모 모니터단"],
+      [/CCP\s*기록지\s*요령/i, "CCP 기록지 요령"],
+      [/위생관리\s*지침서/, "위생지침서 6차"],
+      [/급식안전관리\s*매뉴얼/, "급식안전 매뉴얼"],
+      [/식재료\s*검수\s*매뉴얼/, "식재료 검수 매뉴얼"],
+      [/조리종사자/, "조리종사자 매뉴얼"],
+      [/식중독\s*주의정보/, "식중독 주의정보"],
+      [/별표\s*3/, "영양관리기준(별표3)"],
+      [/별표\s*4/, "원산지 표시(별표4)"],
+      [/영양\s*식생활\s*교육\s*정책\s*기본\s*계획/, "영양교육 기본계획"],
+      [/업무매뉴얼/, "경기 업무매뉴얼"],
+      [/기본방향/, yr ? yr + " 기본방향" : "학교급식 기본방향"],
+      [/영양상담\s*매뉴얼/, "영양상담 매뉴얼"],
+      [/알레르기/, "알레르기 교육자료"],
+      [/영양식생활\s*교육\s*가이드라인/, "영양식생활 가이드라인"],
+      [/생태환경/, yr ? yr + " 생태환경 매뉴얼" : "생태환경 매뉴얼"],
+      [/학교영양식생활교육매뉴얼/, yr ? yr + " 영양식생활 매뉴얼" : "영양식생활 매뉴얼"],
+      [/식단작성\s*참고자료/, "식단작성 참고자료"],
+      [/KEEPA/i, "KEEPA 레시피"],
+      [/오븐요리\s*레시피북/, "오븐요리 레시피북"],
+      [/지구를\s*사랑하는/, "지구사랑 레시피북"],
+      [/키워드로\s*공유하는/, "키워드 레시피"]
+    ];
+    for (var i = 0; i < R.length; i++) { if (R[i][0].test(s)) return R[i][1]; }
+    var o = s.replace(/\s*\([^()]*\)\s*$/, "")
+      .replace(/^\s*(?:교육부|식약처|경기도교육청|한국교육개발원|광주광역시교육청|교육부·시도교육청·교보원)\s+/, "")
+      .replace(/제\s*(\d+)\s*차\s*개정본/, "$1차")
+      .replace(/^(\d{4})년\s*/, "$1 ")
+      .replace(/^학교급식\s+/, "").trim();
+    if (o.length > 14) o = o.slice(0, 13).replace(/\s+$/, "") + "…";
+    return o || "PDF";
+  }
+  /* 제목만으로는 오해하기 쉬운 문서에 작은 흐린 배지 — 예: '2017년 제작본', '발췌본' */
+  function docNote(d) {
+    var n = String(d && d.note || "");
+    if (!n) return "";
+    var m = n.match(/(\d{4})\s*년\s*제작본/);
+    if (m) return m[1] + "년 제작본";
+    if (/발췌본/.test(n)) return "발췌본";
+    return "";
+  }
   /* 자료의 '📌 근거' 섹션을 법령·지침 근거 접이식 조각으로 */
   function lawFoldFromItem(it, pdfHits, ts) {
     var sec = (it.s || []).filter(function (x) { return /근거/.test(x.h || ""); })[0];
@@ -728,6 +777,7 @@
           d.cat = d.cat || m.cat || "";
           d.category = d.category || m.category || "";
           d.viewUrl = d.viewUrl || m.viewUrl || d.url || "";
+          d.note = d.note || m.note || "";
           d.aliases = d.aliases && d.aliases.length ? d.aliases : (m.aliases || []);
           d.titleC = nrm([d.title].concat(d.aliases || []).join(" "));
           d._p = (d.text || []).map(function (x) { return { p: x[0], t: x[1], n: nrm(x[1]) }; });
@@ -918,17 +968,22 @@
     });
   }
   function pdfHitHtml(x) {
-    var d = x.d;
-    return '<div class="nh-hit"><div class="nh-hit-top">' +
-      '<span class="nh-cat c-' + esc(d.category) + '">' + esc(d.cat || d.category) + '</span>' +
-      '<b class="nh-hit-t" title="' + esc(d.title) + '">' + esc(d.title) + '</b>' +
-      '<span class="nh-hit-p">p.' + x.p + '</span>' +
-      '<a class="nh-hit-a" href="' + esc(d.viewUrl || d.url) + '" target="_blank" rel="noopener" title="원문 PDF 열기" aria-label="원문 PDF 열기">↗</a>' +
-      '</div><div class="nh-hit-x">' + markTok(x.sn, x.tok) + '</div></div>';
+    var d = x.d, href = d.viewUrl || d.url || "", nb = docNote(d);
+    return '<div class="nh-hit">' +
+      '<div class="nh-hit-top">' +
+        '<span class="nh-cat c-' + esc(d.category) + '">' + esc(d.cat || d.category) + '</span>' +
+        '<span class="nh-hit-meta">' +
+          '<span class="nh-hit-p">p.' + x.p + '</span>' +
+          '<a class="nh-hit-a" href="' + esc(href) + '" target="_blank" rel="noopener" title="원문 PDF 열기" aria-label="원문 PDF 열기">↗</a>' +
+        '</span>' +
+      '</div>' +
+      '<a class="nh-hit-t" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(d.title) + '">' + esc(d.title) + '</a>' +
+      (nb ? '<span class="nh-hit-note">(' + esc(nb) + ')</span>' : "") +
+      '<div class="nh-hit-x">' + markTok(x.sn, x.tok) + '</div></div>';
   }
   function pdfFold(hits) {
     if (!hits || !hits.length) return "";
-    var sub = hits.length + "건 · " + (hits[0].d.cat || hits[0].d.category || "PDF") + " p." + hits[0].p;
+    var sub = hits.length + "건 · " + shortDocName(hits[0].d.title) + " p." + hits[0].p;
     var body = pdfHitHtml(hits[0]);
     if (hits.length > 1) {
       body += '<details class="nh-fold nh-subfold"><summary><span class="nh-fs-t">나머지 ' + (hits.length - 1) + '건 더 보기</span></summary><div class="nh-foldbody">' +
@@ -1107,7 +1162,7 @@
     '.nh-where{background:#f3f7f1;border:1px solid #cfe3d2;border-radius:12px;padding:9px 11px;margin:2px 0 8px;font-size:14.5px;line-height:1.5}.nh-where b{display:block;font-size:15.5px;margin:2px 0 1px}.nh-where .nh-wt{font-size:12px;font-weight:800;color:#2e7d55;letter-spacing:.02em}.nh-path{display:block;color:#4a5568;font-size:13.5px}.nh-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}.nh-go2{font-size:13.5px;font-weight:800;color:#2f58b5;text-decoration:none}.nh-go2:hover{text-decoration:underline}.nh-where-ann{background:#fdf6e8;border-color:#efd9b0}.nh-where-ann .nh-wt{color:#b5651d}.nh-annd{font-size:14px;color:#4a5568;margin-top:3px}.nh-more-in{margin-top:4px}.nh-where-gy{background:#eef4fb;border-color:#c8dcf3}.nh-where-gy .nh-wt{color:#2f5fd0}.nh-where-gd{background:#f6f3fb;border-color:#dcd2f0}.nh-where-gd .nh-wt{color:#6b4bb0}' +
     '.nh-card{border-top:1px dashed #e7e0d3;margin-top:6px;padding-top:8px}.nh-card:first-child{border:0;margin:0;padding:0}.nh-ct{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nh-ct small{color:#6b7280;font-size:12.5px}.nh-cat{flex:none;white-space:nowrap;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;background:#efeee8}.nh-cat.c-운영{background:#fdf0e1;color:#9a5a17}.nh-cat.c-위생{background:#e8efff;color:#2f58b5}.nh-cat.c-교육{background:#e5f4ea;color:#2c7a47}' +
     '.nh-ans{font-size:15.5px;background:#f6f2ea;border-radius:10px;padding:9px 11px;margin:0 0 8px!important}.nh-ans b{color:#1d232b}.nh-bad{margin-top:8px;font-size:12.5px;color:#8a8577}.nh-bad button{border:1px solid #E3E0D6;background:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;color:#6B6455;cursor:pointer}.nh-src{font-size:12.5px;color:#8a6a3a}.nh-sup{display:block;margin-top:6px;font-size:14px;color:#4a5568}.nh-sn{font-size:14px;color:#4a5568;margin:6px 0!important}.nh-sn span{font-weight:700;color:#8a6a3a;margin-right:4px}.nh-go{display:inline-block;font-weight:700;font-size:14px;margin-top:2px}.nh-more{font-size:13.5px;color:#6b7280}.nh-more a{font-weight:700}.nh-path2{color:#8b93a3;font-size:12px}.nh-lim{font-size:12.5px;color:#8b93a3;margin-top:8px!important;border-top:1px dashed #e7e0d3;padding-top:6px}' +
-    '.nh-doc{margin-top:8px;border-top:1px dashed #e7e0d3;padding-top:8px}.nh-doc-h{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#2f58b5;margin-bottom:4px}.nh-hit{border:1px solid #dbe4f7;background:#f7f9ff;border-radius:10px;padding:7px 9px;margin:5px 0;font-size:13.5px;line-height:1.55;min-width:0}.nh-hit-top{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;margin-bottom:2px;min-width:0}.nh-hit-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:#1d232b;font-weight:800}.nh-hit-p{flex:none;font-size:11.5px;font-weight:800;color:#4a5568;background:#e9edf6;border-radius:5px;padding:1px 6px}.nh-hit-a{flex:none;font-size:14px;font-weight:800;color:#2f58b5;text-decoration:none}.nh-hit-x{color:#334155;font-size:13.5px;word-break:keep-all;overflow-wrap:anywhere}.nh-hit-x mark{background:#fbefc9;color:inherit;padding:0 1px;border-radius:2px}.nh-cat.c-hygiene{background:#e8efff;color:#2f58b5}.nh-cat.c-policy{background:#fdf0e1;color:#9a5a17}.nh-cat.c-recipe{background:#f3e9fb;color:#6b3fa0}.nh-cat.c-edu{background:#e5f4ea;color:#2c7a47}' +
+    '.nh-doc{margin-top:8px;border-top:1px dashed #e7e0d3;padding-top:8px}.nh-doc-h{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#2f58b5;margin-bottom:4px}.nh-hit{border:1px solid #dbe4f7;background:#f7f9ff;border-radius:10px;padding:7px 9px;margin:5px 0;font-size:13.5px;line-height:1.55;min-width:0}.nh-hit-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;margin-bottom:3px;min-width:0}.nh-hit-top .nh-cat{flex:0 0 auto}.nh-hit-meta{display:flex;align-items:center;gap:5px;flex:0 0 auto;flex-shrink:0;margin-left:auto;white-space:nowrap}.nh-hit-t{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:13.5px;line-height:1.45;color:#1d232b;font-weight:800;text-decoration:none}.nh-hit-t:hover,.nh-hit-t:focus{text-decoration:underline;color:#2f58b5}.nh-hit-note{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;color:#6b7280;background:#edf0f6;border-radius:4px;padding:0 5px;line-height:1.5}.nh-hit-p{flex:none;font-size:11.5px;font-weight:800;color:#4a5568;background:#e9edf6;border-radius:5px;padding:1px 6px;white-space:nowrap}.nh-hit-a{flex:none;font-size:14px;font-weight:800;color:#2f58b5;text-decoration:none;line-height:1}.nh-hit-x{margin-top:3px;color:#334155;font-size:13.5px;word-break:keep-all;overflow-wrap:anywhere}.nh-hit-x mark{background:#fbefc9;color:inherit;padding:0 1px;border-radius:2px}.nh-cat.c-hygiene{background:#e8efff;color:#2f58b5}.nh-cat.c-policy{background:#fdf0e1;color:#9a5a17}.nh-cat.c-recipe{background:#f3e9fb;color:#6b3fa0}.nh-cat.c-edu{background:#e5f4ea;color:#2c7a47}' +
     '.nh-concl{background:#f2f7ff;border:1px solid #d7e3fb;border-left:4px solid #3d6fd8;border-radius:12px;padding:10px 12px;margin:0 0 6px;font-size:15.5px;line-height:1.65;font-weight:500;word-break:keep-all;overflow-wrap:anywhere}.nh-ctag{display:inline-block;font-size:11px;font-weight:800;color:#2f58b5;background:#e3ecfe;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:2px;letter-spacing:.02em}.nh-concl-t{display:inline}.nh-concl b{color:#16202e;font-weight:800}.nh-concl .nh-sup{display:block;margin-top:6px;padding-top:5px;border-top:1px dashed #d5e1f5;font-size:12.5px;color:#5b6470;line-height:1.5}' +
     '.nh-loc{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;padding:5px 8px;margin:0 0 8px;background:#f4f8f3;border:1px solid #d6e6d8;border-radius:9px;font-size:12.5px;line-height:1.4}.nh-loc-t{flex:none;font-weight:800;color:#2e7d55}.nh-loc-a{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;color:#1d232b;text-decoration:none}.nh-loc-p{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280}.nh-loc-go{flex:none;margin-left:auto;font-weight:800;color:#2f58b5;text-decoration:none;white-space:nowrap}' +
     '.nh-folds{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}.nh-fold{border:1px solid #e3e6ee;background:#fbfcff;border-radius:10px;overflow:hidden}.nh-fold>summary{list-style:none;display:flex;align-items:center;gap:6px;padding:8px 10px;cursor:pointer;font-size:14px;font-weight:800;color:#2b3445;line-height:1.4;word-break:keep-all}.nh-fold>summary::-webkit-details-marker{display:none}.nh-fold>summary::before{content:"▸";flex:none;color:#7a8699;font-size:13px}.nh-fold[open]>summary::before{content:"▾"}.nh-fs-t{flex:none}.nh-fold-sub{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;color:#6b7280;text-align:right}.nh-foldbody{padding:6px 10px 10px;border-top:1px dashed #e5e8f0;font-size:14px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}.nh-subfold{margin-top:4px;background:#fff}' +
