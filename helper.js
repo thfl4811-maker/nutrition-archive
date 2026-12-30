@@ -2,12 +2,13 @@
    · data/search.json(업무 자료) + data/forms.json(서식·파일) + data/annual.json(연간 일정) 통합 검색
    · admin.html에서 고친 자료 이름·링크(na-overrides.js 덮어쓰기)도 반영
    · 답에는 '어디에 있는지(분류 › 소분류 › 자료명)'와 바로가기·내려받기 버튼을 함께 보여 줌
-   · 핵심 PDF 23종(data/pdf-meta.json + data/pdf-index/*.json)은 첫 질문 때 지연 로딩해
-     본문 구절과 쪽수(p.N)까지 찾아 줌 + 한글 서식 52종(data/hwp-index/forms.json) + search.json 추가 색인 44종(data/hwp-index/search-docs-1·2.json) 본문 색인 포함 */
+   · 핵심 PDF 31종(data/pdf-meta.json + data/pdf-index/*.json, 스캔 8종은 ocr-docs.json OCR 색인)과
+     한글 서식 52종(data/hwp-index/forms.json), search.json 추가 자료 41종(data/hwp-index/search-docs-1·2.json)을
+     첫 질문 때 지연 로딩해 본문 구절과 쪽수(p.N)까지 찾아 줌. 스캔 8종은 OCR 인식이라 오탈자가 있을 수 있음 */
 !function () {
   if (window.__naHelper) return; window.__naHelper = 1;
   var IDX = null, loading = null;
-  var PDF = null, pdfLoading = null, PDFV = "20261231b";
+  var PDF = null, pdfLoading = null, PDFV = "20261231d";
 
   /* 느린 요청 하나 때문에 답변이 멈추지 않도록, 제한 시간이 지나거나 실패하면 폴백 값으로 넘어가요 */
   function withTimeout(p, ms, fb) {
@@ -704,12 +705,12 @@
       fold("더 찾아보기", "", '<div class="nh-fs">' + links + '</div>');
   }
 
-  /* ---------------- PDF 23종 본문 색인 (첫 질문 때 지연 로딩) ---------------- */
-  var PDF_LIM = '<p class="nh-lim">핵심 PDF 23종 본문에서 원문 구절과 쪽수를 찾았어요. 스캔본·HWP 파일 속 글자는 제외돼요.</p>';
+  /* ---------------- PDF 31종(본문 23 + OCR 8) + 한글 서식 52종 + 추가 자료 41종 본문 색인 (첫 질문 때 지연 로딩) ---------------- */
+  var PDF_LIM = '<p class="nh-lim">핵심 PDF 31종·한글 서식 52종·추가 자료 41종 본문에서 원문 구절과 쪽수를 찾았어요. 스캔본 8종은 OCR로 읽어 오탈자가 있을 수 있어요.</p>';
   function loadPdf() {
     if (PDF) return Promise.resolve(PDF);
     if (pdfLoading) return pdfLoading;
-    var urls = ["data/pdf-meta.json?v=" + PDFV, "data/pdf-index/hygiene.json?v=" + PDFV, "data/pdf-index/policy.json?v=" + PDFV, "data/pdf-index/recipe.json?v=" + PDFV, "data/pdf-index/edu.json?v=" + PDFV, "data/hwp-index/forms.json?v=" + PDFV, "data/hwp-index/search-docs-1.json?v=" + PDFV, "data/hwp-index/search-docs-2.json?v=" + PDFV];
+    var urls = ["data/pdf-meta.json?v=" + PDFV, "data/pdf-index/hygiene.json?v=" + PDFV, "data/pdf-index/policy.json?v=" + PDFV, "data/pdf-index/recipe.json?v=" + PDFV, "data/pdf-index/edu.json?v=" + PDFV, "data/hwp-index/forms.json?v=" + PDFV, "data/hwp-index/search-docs-1.json?v=" + PDFV, "data/hwp-index/search-docs-2.json?v=" + PDFV, "data/pdf-index/ocr-docs.json?v=" + PDFV];
     pdfLoading = Promise.all(urls.map(function (u) {
       return fetch(u).then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null });
     })).then(function (res) {
@@ -934,7 +935,7 @@
       body += '<details class="nh-fold nh-subfold"><summary><span class="nh-fs-t">나머지 ' + (hits.length - 1) + '건 더 보기</span></summary><div class="nh-foldbody">' +
         hits.slice(1).map(pdfHitHtml).join("") + '</div></details>';
     }
-    body += '<p class="nh-lim">핵심 PDF 23종 본문에서 찾은 구절이에요. 스캔본·HWP 속 글자는 제외돼요.</p>';
+    body += '<p class="nh-lim">핵심 PDF 31종·한글 서식 52종·추가 자료 41종 본문에서 찾은 구절이에요. 스캔본 8종은 OCR로 읽어 오탈자가 있을 수 있어요.</p>';
     return fold("원문 발췌", sub, body);
   }
   function pdfBox(q) {
@@ -1127,7 +1128,7 @@
   window.addEventListener("pagehide", save);
   function add(cls, html) { var d = document.createElement("div"); d.className = "nh-m " + cls; d.innerHTML = html; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; save(); return d }
   var EX = ["보존식 보관 기준", "검수서 양식", "교육자료 어디 있어?", "급식소위원회 몇 번 해야 해?", "음식물 쓰레기 줄이기 교육", "보건증 유효기간", "학부모 모니터링 가정통신문", "연간업무계획 3월"];
-  function hello() { add("nh-bot", '<p>안녕하세요! 자료실·서식모음·연간업무계획과 <b>핵심 PDF 23종 본문</b>에서 자료와 원문 구절을 찾아 드려요.</p><p>업무 이름이나 궁금한 내용을 물어보세요.</p><div class="nh-chips">' + EX.map(function (e) { return '<button type="button">' + esc(e) + '</button>' }).join("") + '</div>') }
+  function hello() { add("nh-bot", '<p>안녕하세요! 자료실·서식모음·연간업무계획과 <b>핵심 PDF 31종·한글 서식·추가 자료 본문</b>에서 자료와 원문 구절을 찾아 드려요.</p><p>업무 이름이나 궁금한 내용을 물어보세요.</p><div class="nh-chips">' + EX.map(function (e) { return '<button type="button">' + esc(e) + '</button>' }).join("") + '</div>') }
   function custom(q, A) {
     var nq = nrm(q), best = null, bl = 0;
     (A || []).forEach(function (a) {
