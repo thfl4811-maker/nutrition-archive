@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nutrition-archive-seven.vercel.app/sitemap.xml
